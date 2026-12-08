@@ -288,6 +288,27 @@ const PICCONE_PIETRA = 58;
 const PICCONE_DIAMANTE = 59;
 const CARBONE_PEZZO = 60;
 const DIAMANTE_GEMMA = 61;
+const CARNE_MARCIA = 62; // lasciata dai mostri: si mangia per recuperare salute
+// Altri blocchi
+const LETTO = 63;
+const FERRO_MINERALE = 64;
+const GHIAIA = 65;
+// Altri oggetti
+const LINGOTTO_FERRO = 66;
+const FILO = 67; // lasciato dai ragni
+const PICCONE_FERRO = 68;
+const PALA_LEGNO = 69;
+const PALA_PIETRA = 70;
+const PALA_FERRO = 71;
+const PALA_DIAMANTE = 72;
+const ASCIA_LEGNO = 73;
+const ASCIA_PIETRA = 74;
+const ASCIA_FERRO = 75;
+const ASCIA_DIAMANTE = 76;
+const SPADA_LEGNO = 77;
+const SPADA_PIETRA = 78;
+const SPADA_FERRO = 79;
+const SPADA_DIAMANTE = 80;
 
 const idPorta = (dir: number, aperta: number, sopra: number) => PORTA + dir * 4 + aperta * 2 + sopra;
 const ePorta = (t: number) => t >= PORTA && t < PORTA + 16;
@@ -342,8 +363,28 @@ const T = {
   PICCONE_DIAMANTE: 44,
   CARBONE_PEZZO: 45,
   DIAMANTE_GEMMA: 46,
+  CARNE_MARCIA: 47,
+  LETTO_SOPRA: 48,
+  LETTO_LATO: 49,
+  FERRO_MINERALE: 50,
+  GHIAIA: 51,
+  LINGOTTO_FERRO: 52,
+  FILO: 53,
+  PICCONE_FERRO: 54,
+  PALA_LEGNO: 55,
+  PALA_PIETRA: 56,
+  PALA_FERRO: 57,
+  PALA_DIAMANTE: 58,
+  ASCIA_LEGNO: 59,
+  ASCIA_PIETRA: 60,
+  ASCIA_FERRO: 61,
+  ASCIA_DIAMANTE: 62,
+  SPADA_LEGNO: 63,
+  SPADA_PIETRA: 64,
+  SPADA_FERRO: 65,
+  SPADA_DIAMANTE: 66,
 } as const;
-const NUM_TILE = 47;
+const NUM_TILE = 67;
 
 type DefBlocco = {
   nome: string;
@@ -352,7 +393,7 @@ type DefBlocco = {
   sotto: number;
   trasparente?: boolean;
   indistruttibile?: boolean;
-  forma?: "torcia" | "porta" | "croce"; // forme diverse dal cubo
+  forma?: "torcia" | "porta" | "croce" | "letto"; // forme diverse dal cubo
   luce?: number; // luce emessa (0-15), come in Minecraft
   passabile?: boolean; // ci si cammina attraverso
   appoggio?: boolean; // si rompe se togli il blocco sotto
@@ -362,7 +403,12 @@ type DefBlocco = {
   base?: number; // id "principale" per le varianti (direzioni, porta aperta...)
   icona?: number; // texture per la hotbar
   oggetto?: boolean; // si tiene in mano o nello zaino ma non si piazza nel mondo (bastoni, picconi...)
-  piccone?: number; // livello del piccone: 1 legno, 2 pietra, 3 diamante
+  // Attrezzi: livello 1 legno, 2 pietra, 3 ferro, 4 diamante
+  piccone?: number; // roccia e minerali
+  pala?: number; // terra, sabbia, ghiaia, neve
+  ascia?: number; // legno
+  spada?: number; // fa più danno ai mostri
+  cibo?: number; // punti di salute che ridà mangiandolo (click destro)
 };
 
 const uguale = (nome: string, tile: number, extra: Partial<DefBlocco> = {}): DefBlocco => ({
@@ -413,9 +459,36 @@ const BLOCCHI: Record<number, DefBlocco> = {
   [BASTONE]: uguale("Bastone", T.BASTONE, { oggetto: true }),
   [PICCONE_LEGNO]: uguale("Piccone di legno", T.PICCONE_LEGNO, { oggetto: true, piccone: 1 }),
   [PICCONE_PIETRA]: uguale("Piccone di pietra", T.PICCONE_PIETRA, { oggetto: true, piccone: 2 }),
-  [PICCONE_DIAMANTE]: uguale("Piccone di diamante", T.PICCONE_DIAMANTE, { oggetto: true, piccone: 3 }),
+  [PICCONE_FERRO]: uguale("Piccone di ferro", T.PICCONE_FERRO, { oggetto: true, piccone: 3 }),
+  [PICCONE_DIAMANTE]: uguale("Piccone di diamante", T.PICCONE_DIAMANTE, { oggetto: true, piccone: 4 }),
+  [PALA_LEGNO]: uguale("Pala di legno", T.PALA_LEGNO, { oggetto: true, pala: 1 }),
+  [PALA_PIETRA]: uguale("Pala di pietra", T.PALA_PIETRA, { oggetto: true, pala: 2 }),
+  [PALA_FERRO]: uguale("Pala di ferro", T.PALA_FERRO, { oggetto: true, pala: 3 }),
+  [PALA_DIAMANTE]: uguale("Pala di diamante", T.PALA_DIAMANTE, { oggetto: true, pala: 4 }),
+  [ASCIA_LEGNO]: uguale("Ascia di legno", T.ASCIA_LEGNO, { oggetto: true, ascia: 1 }),
+  [ASCIA_PIETRA]: uguale("Ascia di pietra", T.ASCIA_PIETRA, { oggetto: true, ascia: 2 }),
+  [ASCIA_FERRO]: uguale("Ascia di ferro", T.ASCIA_FERRO, { oggetto: true, ascia: 3 }),
+  [ASCIA_DIAMANTE]: uguale("Ascia di diamante", T.ASCIA_DIAMANTE, { oggetto: true, ascia: 4 }),
+  [SPADA_LEGNO]: uguale("Spada di legno", T.SPADA_LEGNO, { oggetto: true, spada: 1 }),
+  [SPADA_PIETRA]: uguale("Spada di pietra", T.SPADA_PIETRA, { oggetto: true, spada: 2 }),
+  [SPADA_FERRO]: uguale("Spada di ferro", T.SPADA_FERRO, { oggetto: true, spada: 3 }),
+  [SPADA_DIAMANTE]: uguale("Spada di diamante", T.SPADA_DIAMANTE, { oggetto: true, spada: 4 }),
+  [LINGOTTO_FERRO]: uguale("Lingotto di ferro", T.LINGOTTO_FERRO, { oggetto: true }),
+  [FILO]: uguale("Filo", T.FILO, { oggetto: true }),
+  [LETTO]: {
+    nome: "Letto",
+    sopra: T.LETTO_SOPRA,
+    lato: T.LETTO_LATO,
+    sotto: T.ASSI,
+    forma: "letto",
+    trasparente: true,
+    icona: T.LETTO_SOPRA,
+  },
+  [FERRO_MINERALE]: uguale("Minerale di ferro", T.FERRO_MINERALE),
+  [GHIAIA]: uguale("Ghiaia", T.GHIAIA),
   [CARBONE_PEZZO]: uguale("Carbone", T.CARBONE_PEZZO, { oggetto: true }),
   [DIAMANTE_GEMMA]: uguale("Diamante", T.DIAMANTE_GEMMA, { oggetto: true }),
+  [CARNE_MARCIA]: uguale("Carne marcia", T.CARNE_MARCIA, { oggetto: true, cibo: 4 }),
 };
 
 for (let dir = 0; dir < 4; dir++) {
@@ -462,7 +535,12 @@ const INVENTARIO = [
   MATTONI, MATTONI_PIETRA, OSSIDIANA, CARBONE, DIAMANTE, ORO, ACQUA, TORCIA,
   PORTA, TAVOLO, FORNACE, LIBRERIA, PIETRA_LUMINOSA, ZUCCA, LANA_BIANCA, LANA_ROSSA,
   LANA_BLU, LANA_GIALLA, LANA_VERDE, FIORE_ROSSO, FIORE_GIALLO, ERBA_ALTA,
-  BASTONE, CARBONE_PEZZO, DIAMANTE_GEMMA, PICCONE_LEGNO, PICCONE_PIETRA, PICCONE_DIAMANTE,
+  LETTO, GHIAIA, FERRO_MINERALE,
+  BASTONE, CARBONE_PEZZO, LINGOTTO_FERRO, DIAMANTE_GEMMA, FILO, CARNE_MARCIA,
+  PICCONE_LEGNO, PICCONE_PIETRA, PICCONE_FERRO, PICCONE_DIAMANTE,
+  PALA_LEGNO, PALA_PIETRA, PALA_FERRO, PALA_DIAMANTE,
+  ASCIA_LEGNO, ASCIA_PIETRA, ASCIA_FERRO, ASCIA_DIAMANTE,
+  SPADA_LEGNO, SPADA_PIETRA, SPADA_FERRO, SPADA_DIAMANTE,
 ];
 
 // Le foglie si possono prendere dagli alberi con il click centrale; tutto il resto con il tasto Q
@@ -479,13 +557,13 @@ const eOggetto = (tipo: number) => !!BLOCCHI[tipo]?.oggetto;
 const DUREZZA_MANO: Record<number, number> = {
   [ERBA]: 0.9, [TERRA]: 0.75, [SABBIA]: 0.75, [NEVE]: 0.3, [FOGLIE]: 0.3, [VETRO]: 0.45,
   [TRONCO]: 3, [ASSI]: 3, [TAVOLO]: 3.75, [LIBRERIA]: 2.25, [PORTA]: 4.5, [ZUCCA]: 1.5,
-  [PIETRA_LUMINOSA]: 0.45,
+  [PIETRA_LUMINOSA]: 0.45, [GHIAIA]: 0.9, [LETTO]: 0.3,
   [LANA_BIANCA]: 1.2, [LANA_ROSSA]: 1.2, [LANA_BLU]: 1.2, [LANA_GIALLA]: 1.2, [LANA_VERDE]: 1.2,
   [TORCIA]: 0, [FIORE_ROSSO]: 0, [FIORE_GIALLO]: 0, [ERBA_ALTA]: 0,
 };
 
 // Blocchi di roccia: servono i picconi. [durezza come in Minecraft, livello di piccone necessario]
-// Livelli: 1 legno, 2 pietra, 3 diamante. Qui non c'è il ferro: oro e diamante si prendono col piccone di pietra.
+// Livelli: 1 legno, 2 pietra, 3 ferro, 4 diamante (come in Minecraft)
 const ROCCIA: Record<number, [number, number]> = {
   [PIETRA]: [1.5, 1],
   [PIETRISCO]: [2, 1],
@@ -493,11 +571,15 @@ const ROCCIA: Record<number, [number, number]> = {
   [MATTONI_PIETRA]: [1.5, 1],
   [CARBONE]: [3, 1],
   [FORNACE]: [3.5, 1],
-  [ORO]: [3, 2],
-  [DIAMANTE]: [3, 2],
-  [OSSIDIANA]: [50, 3],
+  [FERRO_MINERALE]: [3, 2],
+  [ORO]: [3, 3],
+  [DIAMANTE]: [3, 3],
+  [OSSIDIANA]: [50, 4],
 };
-const VELOCITA_PICCONE = [1, 2, 4, 8]; // mano, legno, pietra, diamante
+// Blocchi che la pala e l'ascia rompono più in fretta
+const DA_PALA = new Set([ERBA, TERRA, SABBIA, GHIAIA, NEVE]);
+const DA_ASCIA = new Set([TRONCO, ASSI, TAVOLO, LIBRERIA, PORTA]);
+const VELOCITA_ATTREZZO = [1, 2, 4, 6, 8]; // mano, legno, pietra, ferro, diamante
 
 const livelloPiccone = (attrezzo: number) => BLOCCHI[attrezzo]?.piccone ?? 0;
 
@@ -507,16 +589,20 @@ function puoiRaccogliere(tipo: number, attrezzo: number) {
   return !r || livelloPiccone(attrezzo) >= r[1];
 }
 
-// Secondi per rompere un blocco con l'oggetto in mano (stesse formule di Minecraft per la roccia)
+// Secondi per rompere un blocco con l'oggetto in mano (stesse formule di Minecraft)
 function tempoScavo(tipo: number, attrezzo: number): number {
   if (tipo === ARIA || BLOCCHI[tipo]?.indistruttibile) return Infinity;
   const b = baseDi(tipo);
   const r = ROCCIA[b];
   if (r) {
-    const velocita = VELOCITA_PICCONE[livelloPiccone(attrezzo)];
+    const velocita = VELOCITA_ATTREZZO[livelloPiccone(attrezzo)];
     return ((puoiRaccogliere(b, attrezzo) ? 1.5 : 5) * r[0]) / velocita;
   }
-  return DUREZZA_MANO[b] ?? 1;
+  const base = DUREZZA_MANO[b] ?? 1;
+  const def = BLOCCHI[attrezzo];
+  if (DA_PALA.has(b)) return base / VELOCITA_ATTREZZO[def?.pala ?? 0];
+  if (DA_ASCIA.has(b)) return base / VELOCITA_ATTREZZO[def?.ascia ?? 0];
+  return base;
 }
 
 // Cosa finisce nello zaino quando rompi un blocco (0 = niente)
@@ -528,16 +614,41 @@ function oggettoDrop(tipo: number, attrezzo: number): number {
   if (b === PIETRA) return PIETRISCO;
   if (b === CARBONE) return CARBONE_PEZZO;
   if (b === DIAMANTE) return DIAMANTE_GEMMA;
-  return b;
+  return b; // il minerale di ferro si scioglie in lingotti nella fabbricazione
 }
+
+// Le ricette degli attrezzi: stessa forma per legno, pietra, ferro e diamante
+const MATERIALI_ATTREZZI: [number, number[]][] = [
+  [ASSI, [PICCONE_LEGNO, PALA_LEGNO, ASCIA_LEGNO, SPADA_LEGNO]],
+  [PIETRISCO, [PICCONE_PIETRA, PALA_PIETRA, ASCIA_PIETRA, SPADA_PIETRA]],
+  [LINGOTTO_FERRO, [PICCONE_FERRO, PALA_FERRO, ASCIA_FERRO, SPADA_FERRO]],
+  [DIAMANTE_GEMMA, [PICCONE_DIAMANTE, PALA_DIAMANTE, ASCIA_DIAMANTE, SPADA_DIAMANTE]],
+];
+// [quanto materiale, quanti bastoni] per piccone, pala, ascia, spada
+const DOSI_ATTREZZI: [number, number][] = [
+  [3, 2],
+  [1, 2],
+  [3, 2],
+  [2, 1],
+];
 
 type Ricetta = { risultato: number; quantita: number; ingredienti: [number, number][] };
 const RICETTE: Ricetta[] = [
   { risultato: ASSI, quantita: 4, ingredienti: [[TRONCO, 1]] },
   { risultato: BASTONE, quantita: 4, ingredienti: [[ASSI, 2]] },
-  { risultato: PICCONE_LEGNO, quantita: 1, ingredienti: [[ASSI, 3], [BASTONE, 2]] },
-  { risultato: PICCONE_PIETRA, quantita: 1, ingredienti: [[PIETRISCO, 3], [BASTONE, 2]] },
-  { risultato: PICCONE_DIAMANTE, quantita: 1, ingredienti: [[DIAMANTE_GEMMA, 3], [BASTONE, 2]] },
+  ...MATERIALI_ATTREZZI.flatMap(([materiale, attrezzi]) =>
+    attrezzi.map((a, i): Ricetta => ({
+      risultato: a,
+      quantita: 1,
+      ingredienti: [
+        [materiale, DOSI_ATTREZZI[i][0]],
+        [BASTONE, DOSI_ATTREZZI[i][1]],
+      ],
+    }))
+  ),
+  // Fondere il ferro (semplificato: serve un pezzo di carbone come combustibile)
+  { risultato: LINGOTTO_FERRO, quantita: 1, ingredienti: [[FERRO_MINERALE, 1], [CARBONE_PEZZO, 1]] },
+  { risultato: LETTO, quantita: 1, ingredienti: [[FILO, 3], [ASSI, 3]] },
   { risultato: TORCIA, quantita: 4, ingredienti: [[CARBONE_PEZZO, 1], [BASTONE, 1]] },
   { risultato: TAVOLO, quantita: 1, ingredienti: [[ASSI, 4]] },
   { risultato: PORTA, quantita: 1, ingredienti: [[ASSI, 6]] },
@@ -921,22 +1032,130 @@ function disegnaAtlante(): HTMLCanvasElement {
     "................",
     "................",
   ];
-  const piccone = (tile: number, testa: RGB, bordo: RGB) => {
+  // Pala: manico in diagonale e paletta in alto a destra
+  const FORMA_PALA = [
+    "................",
+    "...........HHH..",
+    "..........HhhhH.",
+    "..........HhhhH.",
+    ".........HhhhH..",
+    "..........HHH...",
+    ".........S......",
+    "........S.......",
+    ".......S........",
+    "......S.........",
+    ".....S..........",
+    "....S...........",
+    "...S............",
+    "..S.............",
+    "................",
+    "................",
+  ];
+  // Ascia: manico in diagonale e lama larga in alto
+  const FORMA_ASCIA = [
+    "................",
+    "......HHH.......",
+    ".....HhhhHH.....",
+    ".....HhhhhhH....",
+    "......HhhhhH....",
+    ".......HHhhS....",
+    ".........HS.....",
+    "........S.......",
+    ".......S........",
+    "......S.........",
+    ".....S..........",
+    "....S...........",
+    "...S............",
+    "..S.............",
+    "................",
+    "................",
+  ];
+  // Spada: lama lunga in diagonale, elsa (E) e impugnatura (S) in basso a sinistra
+  const FORMA_SPADA = [
+    "................",
+    ".............HH.",
+    "............HhH.",
+    "...........HhH..",
+    "..........HhH...",
+    ".........HhH....",
+    "........HhH.....",
+    ".......HhH......",
+    "......HhH.......",
+    "..E..HhH........",
+    "...EHhH.........",
+    "....EH..........",
+    "...SEE..........",
+    "..S...E.........",
+    ".S..............",
+    "................",
+  ];
+  const ELSA: RGB = [70, 50, 30];
+  const attrezzo = (tile: number, forma: string[], testa: RGB, bordo: RGB) => {
     trasparente(tile);
-    FORMA_PICCONE.forEach((riga, y) => {
+    forma.forEach((riga, y) => {
       [...riga].forEach((c, x) => {
         if (c === "h") px(tile, x, y, varia(testa, 0.1));
         else if (c === "H") px(tile, x, y, bordo);
+        else if (c === "E") px(tile, x, y, ELSA);
         else if (c === "S") {
           px(tile, x, y, varia(MANICO, 0.08));
-          if (FORMA_PICCONE[y][x + 1] === ".") px(tile, x + 1, y, MANICO_OMBRA); // spessore del manico
+          if (forma[y][x + 1] === ".") px(tile, x + 1, y, MANICO_OMBRA); // spessore del manico
         }
       });
     });
   };
-  piccone(T.PICCONE_LEGNO, [165, 128, 78], [92, 66, 36]);
-  piccone(T.PICCONE_PIETRA, [140, 140, 140], [72, 72, 72]);
-  piccone(T.PICCONE_DIAMANTE, [95, 232, 225], [26, 128, 128]);
+  // Colori dei 4 materiali: [testa, bordo]
+  const MATERIALI: [RGB, RGB][] = [
+    [[165, 128, 78], [92, 66, 36]], // legno
+    [[140, 140, 140], [72, 72, 72]], // pietra
+    [[225, 225, 225], [120, 120, 120]], // ferro
+    [[95, 232, 225], [26, 128, 128]], // diamante
+  ];
+  const TESSERE_ATTREZZI: [string[], number[]][] = [
+    [FORMA_PICCONE, [T.PICCONE_LEGNO, T.PICCONE_PIETRA, T.PICCONE_FERRO, T.PICCONE_DIAMANTE]],
+    [FORMA_PALA, [T.PALA_LEGNO, T.PALA_PIETRA, T.PALA_FERRO, T.PALA_DIAMANTE]],
+    [FORMA_ASCIA, [T.ASCIA_LEGNO, T.ASCIA_PIETRA, T.ASCIA_FERRO, T.ASCIA_DIAMANTE]],
+    [FORMA_SPADA, [T.SPADA_LEGNO, T.SPADA_PIETRA, T.SPADA_FERRO, T.SPADA_DIAMANTE]],
+  ];
+  for (const [forma, tessere] of TESSERE_ATTREZZI) tessere.forEach((t, i) => attrezzo(t, forma, MATERIALI[i][0], MATERIALI[i][1]));
+
+  // Lingotto di ferro: un parallelepipedo chiaro con riflesso
+  trasparente(T.LINGOTTO_FERRO);
+  perOgniPixel((x, y) => {
+    const dentro = y >= 5 && y <= 11 && x >= 2 + (11 - y) * 0.4 && x <= 13 - (y - 5) * 0.4;
+    if (!dentro) return;
+    const bordo = y === 5 || y === 11;
+    px(T.LINGOTTO_FERRO, x, y, bordo ? [120, 120, 120] : y < 8 ? [240, 240, 240] : varia([200, 200, 200], 0.06));
+  });
+
+  // Filo: un gomitolo di fili chiari
+  trasparente(T.FILO);
+  for (let i = 0; i < 60; i++) {
+    const a = i * 0.7;
+    const rr = 2 + (i % 5);
+    const x = Math.round(7.5 + Math.cos(a) * rr * 0.9);
+    const y = Math.round(7.5 + Math.sin(a * 1.3) * rr * 0.8);
+    if (x >= 0 && x < 16 && y >= 0 && y < 16) px(T.FILO, x, y, varia([230, 230, 225], 0.06));
+  }
+
+  // Minerale di ferro: pietra con macchie color ruggine
+  minerale(T.FERRO_MINERALE, [216, 175, 147], [175, 130, 100]);
+
+  // Ghiaia: sassi di grigi diversi
+  perOgniPixel((x, y) => {
+    const v = r();
+    px(T.GHIAIA, x, y, v < 0.3 ? varia([95, 90, 88], 0.2) : v < 0.65 ? varia([135, 128, 124], 0.2) : varia([165, 160, 155], 0.15));
+  });
+
+  // Letto: coperta rossa con cuscino bianco (sopra), lato di legno e stoffa
+  perOgniPixel((x, y) => {
+    const cuscino = y <= 5 && x >= 2 && x <= 13;
+    const bordo = x === 0 || x === 15;
+    px(T.LETTO_SOPRA, x, y, cuscino ? varia([235, 235, 235], 0.05) : bordo ? [130, 25, 25] : varia([180, 35, 35], 0.1));
+    // il letto è alto 9/16: si vedono solo le righe da 7 in giù
+    if (y < 7) px(T.LETTO_LATO, x, y, [0, 0, 0], 0);
+    else px(T.LETTO_LATO, x, y, y < 11 ? varia([170, 30, 30], 0.1) : varia(ASSI_COL, 0.12));
+  });
 
   // Carbone: un pezzo scuro e irregolare
   trasparente(T.CARBONE_PEZZO);
@@ -953,6 +1172,16 @@ function disegnaAtlante(): HTMLCanvasElement {
     if (d > 6.2) return;
     const riflesso = x < 8 && y < 7 && d < 4;
     px(T.DIAMANTE_GEMMA, x, y, d > 5.2 ? [20, 110, 115] : riflesso ? [210, 255, 252] : varia([80, 225, 220], 0.1));
+  });
+
+  // Carne marcia: un pezzo di carne bruno-rossastro con chiazze verdastre
+  trasparente(T.CARNE_MARCIA);
+  perOgniPixel((x, y) => {
+    const d = Math.hypot((x - 7.5) * 0.85, (y - 8) * 1.15 + (x - 7.5) * 0.35);
+    if (d > 6) return;
+    const bordo = d > 5;
+    const chiazza = r() < 0.18;
+    px(T.CARNE_MARCIA, x, y, bordo ? [70, 30, 22] : chiazza ? varia([110, 120, 55], 0.15) : varia([150, 70, 52], 0.2));
   });
 
   ctx.putImageData(img, 0, 0);
@@ -1135,9 +1364,19 @@ function generaChunk(seme: number, cx: number, cz: number): DatiChunk {
         if (y === 0 || (y <= 3 && hashInt(x, y, z, seme + 5) < 0.6 - y * 0.15)) tipo = BEDROCK;
         else if (y < h - 3) {
           const p = hashInt(x, y, z, seme + 1);
-          tipo = p < 0.01 ? CARBONE : y < 16 && p < 0.0135 ? DIAMANTE : PIETRA;
+          tipo =
+            p < 0.01
+              ? CARBONE
+              : y < 16 && p < 0.0135
+                ? DIAMANTE
+                : y < 56 && p < 0.019
+                  ? FERRO_MINERALE
+                  : p > 0.993
+                    ? GHIAIA
+                    : PIETRA;
         } else if (y < h) tipo = spiaggia ? SABBIA : roccia ? PIETRA : TERRA;
-        else tipo = spiaggia ? SABBIA : neve ? NEVE : roccia ? PIETRA : ERBA;
+        else if (spiaggia) tipo = h < LIVELLO_MARE - 3 && hashInt(x, 0, z, seme + 9) < 0.35 ? GHIAIA : SABBIA; // fondali di ghiaia
+        else tipo = neve ? NEVE : roccia ? PIETRA : ERBA;
         dati[indiceLocale(lx, y, lz)] = tipo;
       }
       for (let y = h + 1; y <= LIVELLO_MARE; y++) dati[indiceLocale(lx, y, lz)] = ACQUA;
@@ -1553,16 +1792,17 @@ function costruisciGeometria(
   };
 
   // Parallelepipedo dentro la cella (torce, porte): tutte e 6 le facce
-  const scatola = (x: number, y: number, z: number, b: number[], tile: number, lc: number, lb: number) => {
+  const scatola = (x: number, y: number, z: number, b: number[], tile: number, lc: number, lb: number, tileSopra = tile) => {
     for (let fi = 0; fi < 6; fi++) {
       const f = FACCE[fi];
       const base = posizioni.length / 3;
+      const t = f.dir[1] === 1 ? tileSopra : tile;
       for (const v of f.vertici) {
         const px = v[0] ? b[1] : b[0];
         const py = v[1] ? b[3] : b[2];
         const pz = v[2] ? b[5] : b[4];
         uvFaccia(fi, px, py, pz, uvTmp);
-        vertice(x + px, y + py, z + pz, uvTmp[0], uvTmp[1], tile, f.luce, lc, lb);
+        vertice(x + px, y + py, z + pz, uvTmp[0], uvTmp[1], t, f.luce, lc, lb);
       }
       indici.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
     }
@@ -1598,6 +1838,7 @@ function costruisciGeometria(
           const lb = luceB ? luceB(x, y, z) : 0;
           if (def.forma === "torcia") scatola(x, y, z, [7 / 16, 9 / 16, 0, 10 / 16, 7 / 16, 9 / 16], def.lato, lc, lb);
           else if (def.forma === "croce") croce(x, y, z, def.lato, lc, lb);
+          else if (def.forma === "letto") scatola(x, y, z, [0, 1, 0, 9 / 16, 0, 1], def.lato, lc, lb, def.sopra);
           else {
             const { dir, aperta } = infoPorta(tipo);
             const [ax, bx, az, bz] = lastraPorta(dir + aperta);
@@ -1881,7 +2122,7 @@ function lanciaRaggio(m: Mondo, o: THREE.Vector3, d: THREE.Vector3, max: number)
 // =====================================================================
 // Tutta la logica è qui, senza React né grafica, così si può provare da sola.
 
-type TipoMostro = "zombie" | "creeper";
+type TipoMostro = "zombie" | "creeper" | "ragno";
 
 type Mostro = {
   id: number;
@@ -1901,6 +2142,8 @@ type Mostro = {
   fase: number; // per l'animazione delle gambe
   luce: number; // luminosità del punto in cui si trova (0-1)
   prossimaLuce: number;
+  intrappolato: boolean; // chiuso in una trappola costruita dal giocatore: non sparisce mai
+  prossimoControlloTrappola: number;
 };
 
 const MOSTRI_MAX = 8;
@@ -1919,11 +2162,19 @@ const RAGGIO_ESPLOSIONE = 3;
 const DATI_MOSTRI: Record<TipoMostro, { nome: string; velocita: number; altezza: number }> = {
   zombie: { nome: "Zombie", velocita: 2.3, altezza: 1.95 },
   creeper: { nome: "Creeper", velocita: 2, altezza: 1.7 },
+  ragno: { nome: "Ragno", velocita: 3.4, altezza: 0.9 }, // veloce e basso
 };
 
-// Danno dei colpi del giocatore: a mano 1, i picconi come in Minecraft
-const DANNO_ATTACCO = [1, 2, 3, 5];
-const dannoAttacco = (attrezzo: number) => DANNO_ATTACCO[livelloPiccone(attrezzo)];
+// Danno dei colpi del giocatore (come in Minecraft): mano 1, spade 4-7, gli altri attrezzi meno
+function dannoAttacco(attrezzo: number) {
+  const d = BLOCCHI[attrezzo];
+  if (!d) return 1;
+  if (d.spada) return 3 + d.spada;
+  if (d.ascia) return 2 + d.ascia;
+  if (d.piccone) return 1 + d.piccone;
+  if (d.pala) return 1 + d.pala;
+  return 1;
+}
 
 // Dal punto (x, y, z) in su c'è solo cielo? (niente blocchi pieni sopra la testa)
 function cieloVisibile(m: Mondo, x: number, y: number, z: number) {
@@ -1987,7 +2238,7 @@ function nuovoMostro(tipo: TipoMostro, x: number, y: number, z: number): Mostro 
     tipo,
     p: new THREE.Vector3(x, y, z),
     v: new THREE.Vector3(),
-    vita: VITA_MOSTRO,
+    vita: tipo === "ragno" ? 16 : VITA_MOSTRO, // il ragno è un po' più fragile, come in Minecraft
     aTerra: false,
     yaw: 0,
     ferito: -1e9,
@@ -2000,6 +2251,8 @@ function nuovoMostro(tipo: TipoMostro, x: number, y: number, z: number): Mostro 
     fase: 0,
     luce: 1,
     prossimaLuce: 0,
+    intrappolato: false,
+    prossimoControlloTrappola: 0,
   };
 }
 
@@ -2082,16 +2335,18 @@ function aggiornaMostro(mo: Mostro, c: ContestoMostri): EventoMostro | null {
       mo.v.y = 0;
     }
   }
-  // Contro un gradino salta (come il giocatore, sale di un blocco)
-  if (bloccato && mo.aTerra && velocita > 0) mo.v.y = SALTO;
+  // Contro un muro: il ragno ci si arrampica sopra, gli altri saltano un gradino
+  if (bloccato && velocita > 0 && mo.tipo === "ragno") mo.v.y = Math.max(mo.v.y, 3.5);
+  else if (bloccato && mo.aTerra && velocita > 0) mo.v.y = SALTO;
   if (bloccato && inAcqua) mo.v.y = Math.max(mo.v.y, 5);
   mo.fase += dt * Math.hypot(mo.v.x, mo.v.z) * 3;
 
-  // Zombie: ti colpisce quando è attaccato a te, una volta al secondo
-  if (mo.tipo === "zombie" && insegue && !spinto && distanza < 1.4 && Math.abs(dy) < 1.6 && ora >= mo.prossimoAttacco) {
-    mo.prossimoAttacco = ora + 1000;
+  // Zombie e ragno: ti colpiscono quando sono attaccati a te (lo zombie ogni secondo, il ragno più spesso ma più piano)
+  if ((mo.tipo === "zombie" || mo.tipo === "ragno") && insegue && !spinto && distanza < 1.4 && Math.abs(dy) < 1.6 && ora >= mo.prossimoAttacco) {
+    const ragno = mo.tipo === "ragno";
+    mo.prossimoAttacco = ora + (ragno ? 800 : 1000);
     const n = distanza || 1;
-    evento = { tipo: "attacco", danno: 3, dx: dx / n, dz: dz / n };
+    evento = { tipo: "attacco", danno: ragno ? 2 : 3, dx: dx / n, dz: dz / n };
   }
 
   // Creeper: vicino a te accende la miccia; se ti allontani molto si spegne piano
@@ -2102,14 +2357,14 @@ function aggiornaMostro(mo: Mostro, c: ContestoMostri): EventoMostro | null {
     if (mo.miccia >= MICCIA_CREEPER) evento = { tipo: "esplosione" };
   }
 
-  // Zombie al sole (non in acqua, niente sopra la testa): brucia e perde 2 punti al secondo
-  if (mo.tipo === "zombie") {
+  // Al sole (non in acqua, niente sopra la testa) ogni mostro prende fuoco e perde 2 punti al secondo
+  {
     const testaY = Math.floor(mo.p.y + 1.6);
     mo.brucia = c.giorno > 0.8 && !inAcqua && cieloVisibile(mondo, fx, testaY + 1, fz);
     if (mo.brucia && ora >= mo.prossimoFuoco) {
       mo.prossimoFuoco = ora + 1000;
       mo.vita -= 2;
-      if (mo.vita <= 0) evento = { tipo: "morto" };
+      if (mo.vita <= 0 && !evento) evento = { tipo: "morto" };
     }
   }
 
@@ -2184,6 +2439,128 @@ function bloccoEsplosione(m: Mondo, centro: THREE.Vector3, rnd: () => number): [
 
 // Danno dello scoppio al giocatore: fino a 24 punti a contatto, niente oltre 6 blocchi
 const dannoEsplosione = (distanza: number) => Math.max(0, Math.floor((1 - distanza / 6) * 24));
+
+// ---------- Mostri intrappolati ----------
+// Un mostro è intrappolato se, camminando, saltando un blocco o cadendo, può raggiungere meno di
+// LIMITE_TRAPPOLA posti, e la trappola tocca un chunk modificato dal giocatore (così le grotte chiuse
+// naturali non contano). I mostri intrappolati non spariscono mai, neanche se muori o ti allontani.
+const LIMITE_TRAPPOLA = 48;
+
+// Un mostro (alto 2 blocchi) può stare in piedi qui?
+function puoStare(m: Mondo, x: number, y: number, z: number) {
+  if (y < 1 || y >= ALTEZZA - 2) return false;
+  const qui = m.get(x, y, z);
+  if (!PASSABILE[qui] || !PASSABILE[m.get(x, y + 1, z)]) return false;
+  const sotto = m.get(x, y - 1, z);
+  return !PASSABILE[sotto] || qui === ACQUA || sotto === ACQUA; // in acqua galleggia
+}
+
+function eIntrappolato(m: Mondo, mo: Mostro): boolean {
+  const x0 = Math.floor(mo.p.x);
+  const z0 = Math.floor(mo.p.z);
+  let y0 = Math.floor(mo.p.y + 0.01);
+  for (let k = 0; k < 3 && !puoStare(m, x0, y0, z0); k++) y0--; // sta cadendo: cerca dove atterra
+  if (!puoStare(m, x0, y0, z0)) return false;
+
+  const visti = new Set<string>();
+  const chunkToccati = new Set<number>();
+  const coda: [number, number, number][] = [];
+  const aggiungi = (x: number, y: number, z: number) => {
+    const k = `${x},${y},${z}`;
+    if (visti.has(k)) return;
+    visti.add(k);
+    chunkToccati.add(chiaveChunk(x >> 4, z >> 4));
+    coda.push([x, y, z]);
+  };
+  aggiungi(x0, y0, z0);
+  for (let i = 0; i < coda.length && visti.size < LIMITE_TRAPPOLA; i++) {
+    const [x, y, z] = coda[i];
+    // In acqua si può nuotare in su
+    if (m.get(x, y, z) === ACQUA && puoStare(m, x, y + 1, z)) aggiungi(x, y + 1, z);
+    const testaLibera = PASSABILE[m.get(x, y + 2, z)];
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx;
+      const nz = z + dz;
+      if (testaLibera && puoStare(m, nx, y + 1, nz)) aggiungi(nx, y + 1, nz); // salto di un blocco
+      else if (puoStare(m, nx, y, nz)) aggiungi(nx, y, nz);
+      else if (PASSABILE[m.get(nx, y, nz)] && PASSABILE[m.get(nx, y + 1, nz)]) {
+        for (let yy = y - 1; yy >= Math.max(1, y - 24); yy--) {
+          // cade dal bordo finché tocca terra
+          if (!PASSABILE[m.get(nx, yy, nz)]) break;
+          if (puoStare(m, nx, yy, nz)) {
+            aggiungi(nx, yy, nz);
+            break;
+          }
+        }
+      }
+    }
+  }
+  if (visti.size >= LIMITE_TRAPPOLA) return false; // può andare lontano
+  for (const k of chunkToccati) if (m.chunks.get(k)?.modificato) return true;
+  return false;
+}
+
+// Per le coordinate in alto: " (2 in trappola)", o niente se nessuno è intrappolato
+function contaIntrappolati(mostri: Map<number, Mostro>) {
+  let n = 0;
+  for (const mo of mostri.values()) if (mo.intrappolato) n++;
+  return n ? ` (${n} in trappola)` : "";
+}
+
+// ---------- Oggetti lasciati a terra (il cibo dei mostri) ----------
+type OggettoATerra = { id: number; tipo: number; p: THREE.Vector3; v: THREE.Vector3; nato: number };
+const DURATA_OGGETTO_MS = 5 * 60 * 1000; // dopo 5 minuti sparisce, come in Minecraft
+const RAGGIO_RACCOLTA = 1.6;
+const ATTESA_RACCOLTA_MS = 500; // appena caduto non si raccoglie subito
+const MAX_OGGETTI_A_TERRA = 200;
+let ultimoIdOggetto = 0;
+
+function nuovoOggettoATerra(tipo: number, p: THREE.Vector3, ora: number, rnd: () => number): OggettoATerra {
+  const a = rnd() * Math.PI * 2;
+  return {
+    id: ++ultimoIdOggetto,
+    tipo,
+    p: p.clone(),
+    v: new THREE.Vector3(Math.cos(a) * 1.5, 4, Math.sin(a) * 1.5), // saltella fuori dal mostro
+    nato: ora,
+  };
+}
+
+// Cibo lasciato da un mostro morto: 1 o 2 pezzi di carne marcia
+// (il ragno invece lascia 1 o 2 fili, che servono per il letto)
+function ciboDelMostro(mo: Mostro, ora: number, rnd: () => number): OggettoATerra[] {
+  const n = rnd() < 0.5 ? 1 : 2;
+  const centro = mo.p.clone().setY(mo.p.y + 0.6);
+  if (mo.tipo === "ragno") return Array.from({ length: n }, () => nuovoOggettoATerra(FILO, centro, ora, rnd));
+  return Array.from({ length: n }, () => nuovoOggettoATerra(CARNE_MARCIA, centro, ora, rnd));
+}
+
+// Gravità e attrito per un oggetto a terra; si ferma sui blocchi pieni, galleggia in acqua
+function aggiornaOggettoATerra(o: OggettoATerra, m: Mondo, dt: number) {
+  const solido = (x: number, y: number, z: number) => !PASSABILE[m.get(Math.floor(x), Math.floor(y), Math.floor(z))];
+  const inAcqua = m.get(Math.floor(o.p.x), Math.floor(o.p.y), Math.floor(o.p.z)) === ACQUA;
+  if (inAcqua) o.v.y = THREE.MathUtils.damp(o.v.y, 1, 3, dt);
+  else o.v.y = Math.max(o.v.y - GRAVITA * dt, -30);
+  const nx = o.p.x + o.v.x * dt;
+  if (solido(nx, o.p.y + 0.1, o.p.z)) o.v.x = 0;
+  else o.p.x = nx;
+  const nz = o.p.z + o.v.z * dt;
+  if (solido(o.p.x, o.p.y + 0.1, nz)) o.v.z = 0;
+  else o.p.z = nz;
+  const ny = o.p.y + o.v.y * dt;
+  if (o.v.y < 0 && solido(o.p.x, ny, o.p.z)) {
+    o.p.y = Math.floor(ny) + 1; // appoggiato sul blocco
+    o.v.set(o.v.x * 0.5, 0, o.v.z * 0.5);
+  } else if (o.v.y > 0 && solido(o.p.x, ny + 0.25, o.p.z)) o.v.y = 0;
+  else o.p.y = ny;
+  const attrito = Math.exp(-(inAcqua ? 2 : 6) * dt);
+  o.v.x *= attrito;
+  o.v.z *= attrito;
+}
+
+// Il giocatore (piedi in g) è abbastanza vicino per raccoglierlo?
+const daRaccogliere = (o: OggettoATerra, g: THREE.Vector3, ora: number) =>
+  ora - o.nato >= ATTESA_RACCOLTA_MS && Math.hypot(o.p.x - g.x, o.p.y - (g.y + 0.9), o.p.z - g.z) <= RAGGIO_RACCOLTA;
 
 // =====================================================================
 // 6. COMPONENTI 3D
@@ -2465,6 +2842,16 @@ function Giocatore({
   // Restituisce false se l'azione non va ripetuta tenendo premuto (porte)
   const azione = useCallback(
     (tasto: number): boolean => {
+      // Cibo in mano + click destro: lo mangi (solo se ti manca salute), anche guardando il cielo
+      const cibo = BLOCCHI[tipoRef.current]?.cibo;
+      if (tasto === 2 && cibo) {
+        if (sopravvivenza && salute.current.vita < VITA_MAX && zaino.consuma(tipoRef.current)) {
+          salute.current.vita = Math.min(VITA_MAX, salute.current.vita + cibo);
+          segnala();
+          oscillazione.current = performance.now();
+        }
+        return false; // un boccone per click
+      }
       const c = bersaglio.current;
       if (!c) return true;
       const guardato = mondo.get(c.x, c.y, c.z);
@@ -2510,7 +2897,7 @@ function Giocatore({
       oscillazione.current = performance.now();
       return true;
     },
-    [mondo, modifica, onPick, oscillazione, rompi, libera, direzioneVersoGiocatore, sopravvivenza, zaino]
+    [mondo, modifica, onPick, oscillazione, rompi, libera, direzioneVersoGiocatore, sopravvivenza, zaino, segnala]
   );
 
   // Colpisce il mostro sotto il mirino, se ce n'è uno a portata e davanti al blocco guardato.
@@ -2807,7 +3194,7 @@ function Giocatore({
     if (++frameCoordinate.current % 10 === 0 && coordinate.current) {
       coordinate.current.textContent =
         `X ${Math.floor(p.x)}  Y ${Math.floor(p.y)}  Z ${Math.floor(p.z)}  ·  ${oraDelGiorno(cielo.current.tempo)}` +
-        (sopravvivenza ? `  ·  Mostri ${mostri.current.size}` : "");
+        (sopravvivenza ? `  ·  Mostri ${mostri.current.size}${contaIntrappolati(mostri.current)}` : "");
     }
   });
 
@@ -3352,6 +3739,7 @@ function MostroVisivo({ id, tipo, mostri }: { id: number; tipo: TipoMostro; most
   const radice = useRef<THREE.Group>(null!);
   const corpo = useRef<THREE.Group>(null!);
   const gambe = [useRef<THREE.Group>(null!), useRef<THREE.Group>(null!), useRef<THREE.Group>(null!), useRef<THREE.Group>(null!)];
+  const zampe = useRef<(THREE.Group | null)[]>([]); // le 8 zampe del ragno
 
   // Materiali: colore di base e colore mostrato (scurito al buio, rosso se ferito, bianco se sta per esplodere)
   const materiali = useMemo(() => {
@@ -3362,6 +3750,11 @@ function MostroVisivo({ id, tipo, mostri }: { id: number; tipo: TipoMostro; most
     if (tipo === "creeper") {
       const pelle = texturaPelle([90, 175, 70], 11);
       return { pelle: crea("#ffffff", pelle), scuro: crea("#0d1a0b"), maglia: crea("#ffffff", pelle), pantaloni: crea("#ffffff", pelle) };
+    }
+    if (tipo === "ragno") {
+      const pelle = texturaPelle([52, 44, 40], 37);
+      // "scuro" qui sono gli occhi rossi; gli occhi brillano anche al buio (vedi sotto)
+      return { pelle: crea("#ffffff", pelle), scuro: crea("#d01818"), maglia: crea("#ffffff", pelle), pantaloni: crea("#2a2220") };
     }
     const pelle = texturaPelle([82, 140, 62], 23);
     return { pelle: crea("#ffffff", pelle), scuro: crea("#1a1a1a"), maglia: crea("#2aa3a3"), pantaloni: crea("#3b3f9e") };
@@ -3390,6 +3783,12 @@ function MostroVisivo({ id, tipo, mostri }: { id: number; tipo: TipoMostro; most
     g.rotation.y = mo.yaw;
 
     const oscilla = Math.sin(mo.fase) * 0.7;
+    if (mo.tipo === "ragno") {
+      // le 8 zampe si muovono a coppie alterne, avanti e indietro
+      zampe.current.forEach((z, i) => {
+        if (z) z.rotation.y = (i % 2 === 0 ? 1 : -1) * Math.sin(mo.fase * 1.6 + (i >> 1)) * 0.35;
+      });
+    }
     gambe.forEach((gamba, i) => {
       if (gamba.current) gamba.current.rotation.x = i % 2 === 0 ? oscilla : -oscilla;
     });
@@ -3402,7 +3801,8 @@ function MostroVisivo({ id, tipo, mostri }: { id: number; tipo: TipoMostro; most
     const ferito = ora - mo.ferito < 300;
     const fuoco = mo.brucia && Math.sin(ora / 70) > -0.2;
     for (const { mat, base } of Object.values(materiali)) {
-      mat.color.copy(base).multiplyScalar(mo.luce);
+      const occhiRagno = mo.tipo === "ragno" && mat === materiali.scuro.mat;
+      mat.color.copy(base).multiplyScalar(occhiRagno ? 1 : mo.luce);
       if (fuoco) mat.color.lerp(ARANCIO_FUOCO, 0.45);
       if (ferito) mat.color.lerp(ROSSO_FERITA, 0.6);
       if (lampeggia) mat.color.lerp(BIANCO, 0.75);
@@ -3411,6 +3811,52 @@ function MostroVisivo({ id, tipo, mostri }: { id: number; tipo: TipoMostro; most
 
   const { pelle, scuro, maglia, pantaloni } = materiali;
   // Il davanti è -Z, come la direzione in cui guarda la telecamera
+  if (tipo === "ragno") {
+    return (
+      <group ref={radice} visible={false}>
+        <group ref={corpo}>
+          {/* addome dietro, torace in mezzo, testa davanti con gli occhi rossi */}
+          <mesh position={[0, 0.5, 0.45]} material={pelle.mat}>
+            <boxGeometry args={[0.75, 0.55, 0.75]} />
+          </mesh>
+          <mesh position={[0, 0.45, -0.05]} material={maglia.mat}>
+            <boxGeometry args={[0.42, 0.38, 0.4]} />
+          </mesh>
+          <group position={[0, 0.45, -0.45]}>
+            <mesh material={pelle.mat}>
+              <boxGeometry args={[0.5, 0.45, 0.45]} />
+            </mesh>
+            {[
+              [-0.14, 0.08],
+              [0.14, 0.08],
+              [-0.07, -0.04],
+              [0.07, -0.04],
+            ].map(([x, y], i) => (
+              <mesh key={i} position={[x, y, -0.228]} material={scuro.mat}>
+                <boxGeometry args={[0.07, 0.06, 0.01]} />
+              </mesh>
+            ))}
+          </group>
+          {/* 8 zampe, 4 per lato, piegate verso il basso */}
+          {[0, 1, 2, 3].flatMap((k) =>
+            [-1, 1].map((lato) => (
+              <group
+                key={`${k}${lato}`}
+                ref={(g) => {
+                  zampe.current[k * 2 + (lato > 0 ? 1 : 0)] = g;
+                }}
+                position={[lato * 0.2, 0.45, -0.2 + k * 0.13]}
+              >
+                <mesh position={[lato * 0.42, -0.12, 0]} rotation-z={lato * -0.45} material={pantaloni.mat}>
+                  <boxGeometry args={[0.85, 0.08, 0.08]} />
+                </mesh>
+              </group>
+            ))
+          )}
+        </group>
+      </group>
+    );
+  }
   if (tipo === "creeper") {
     return (
       <group ref={radice} visible={false}>
@@ -3530,12 +3976,14 @@ function Mostri({
   statoGiocatore,
   colpiRicevuti,
   modifica,
+  oggettiATerra,
 }: {
   mondo: Mondo;
   mostri: RefObject<Map<number, Mostro>>;
   statoGiocatore: RefObject<StatoGiocatore>;
   colpiRicevuti: RefObject<ColpoRicevuto[]>;
   modifica: (x: number, y: number, z: number, tipo: number) => void;
+  oggettiATerra: RefObject<Map<number, OggettoATerra>>;
 }) {
   const [visibili, setVisibili] = useState<{ id: number; tipo: TipoMostro }[]>([]);
   const firma = useRef("");
@@ -3551,27 +3999,56 @@ function Mostri({
     const mappa = mostri.current;
     const giorno = THREE.MathUtils.clamp((LUCE_GIORNO.value - 0.2) / 0.8, 0, 1);
 
-    // Nuovi mostri: un tentativo ogni secondo e mezzo, finché non sono 8
-    if (g.vivo && ora >= prossimaComparsa.current && mappa.size < MOSTRI_MAX) {
+    // Muore: lascia il suo cibo per terra (non lo fa se è solo sparito perché lontano)
+    const muore = (mo: Mostro) => {
+      mappa.delete(mo.id);
+      const aTerra = oggettiATerra.current;
+      for (const o of ciboDelMostro(mo, ora, rnd)) if (aTerra.size < MAX_OGGETTI_A_TERRA) aTerra.set(o.id, o);
+    };
+
+    // Nuovi mostri: un tentativo ogni secondo e mezzo, finché quelli liberi non sono 8
+    // (quelli intrappolati non contano: altrimenti con 8 in trappola non ne arriverebbero più)
+    let liberi = 0;
+    for (const mo of mappa.values()) if (!mo.intrappolato) liberi++;
+    if (g.vivo && ora >= prossimaComparsa.current && liberi < MOSTRI_MAX) {
       prossimaComparsa.current = ora + 1500;
       const posto = trovaPostoMostro(mondo, g.p, giorno < 0.3, rnd);
       if (posto) {
-        const mo = nuovoMostro(rnd() < 0.6 ? "zombie" : "creeper", ...posto);
+        const caso = rnd();
+        const mo = nuovoMostro(caso < 0.45 ? "zombie" : caso < 0.75 ? "ragno" : "creeper", ...posto);
         mappa.set(mo.id, mo);
       }
     }
 
     const contesto: ContestoMostri = { mondo, giocatore: g.p, vivo: g.vivo, dt, ora, giorno, rnd };
     for (const mo of [...mappa.values()]) {
+      // Ucciso (dal giocatore o da un'esplosione): muore per sempre e lascia il cibo
+      if (mo.vita <= 0) {
+        muore(mo);
+        continue;
+      }
+      // Ogni 2 secondi controlla se è chiuso in una trappola
+      if (ora >= mo.prossimoControlloTrappola) {
+        mo.prossimoControlloTrappola = ora + 2000 + rnd() * 500;
+        mo.intrappolato = eIntrappolato(mondo, mo);
+      }
+      // Lontano o caduto nel vuoto: sparisce, così ne possono arrivare altri. Quelli intrappolati restano.
       const distanza = mo.p.distanceTo(g.p);
-      const lontano = distanza > DISTANZA_SPARIZIONE_LENTA && rnd() < dt / SPARIZIONE_MEDIA_S;
-      if (mo.vita <= 0 || distanza > DISTANZA_SPARIZIONE || lontano || mo.p.y < -10) {
-        mappa.delete(mo.id); // ucciso, lontano o caduto nel vuoto: così ne possono arrivare altri
+      const lontano = distanza > DISTANZA_SPARIZIONE || (distanza > DISTANZA_SPARIZIONE_LENTA && rnd() < dt / SPARIZIONE_MEDIA_S);
+      if ((lontano && !mo.intrappolato) || mo.p.y < -10) {
+        mappa.delete(mo.id);
         continue;
       }
       const evento = aggiornaMostro(mo, contesto);
       if (evento?.tipo === "attacco") {
-        colpiRicevuti.current.push({ danno: evento.danno, dx: evento.dx, dz: evento.dz, spinta: 6, forte: false, motivo: "Sei stato ucciso da uno zombie" });
+        colpiRicevuti.current.push({
+          danno: evento.danno,
+          dx: evento.dx,
+          dz: evento.dz,
+          spinta: 6,
+          forte: false,
+          motivo: mo.tipo === "ragno" ? "Sei stato ucciso da un ragno" : "Sei stato ucciso da uno zombie",
+        });
       } else if (evento?.tipo === "esplosione") {
         mappa.delete(mo.id);
         const centro = mo.p.clone();
@@ -3594,7 +4071,7 @@ function Mostri({
         }
         for (const altro of mappa.values()) altro.vita -= dannoEsplosione(altro.p.distanceTo(centro));
       } else if (evento?.tipo === "morto") {
-        mappa.delete(mo.id);
+        muore(mo); // bruciato al sole
       }
     }
 
@@ -3612,6 +4089,97 @@ function Mostri({
         <MostroVisivo key={m.id} id={m.id} tipo={m.tipo} mostri={mostri} />
       ))}
       <Lampi lampi={lampi} />
+    </>
+  );
+}
+
+// Oggetti per terra (il cibo dei mostri): cadono, galleggiano, girano su se stessi e
+// si raccolgono passandoci vicino. Restano anche se muori, finché non li prendi (o per 5 minuti).
+function OggettiATerra({
+  mondo,
+  oggetti,
+  statoGiocatore,
+  zaino,
+  atlante,
+}: {
+  mondo: Mondo;
+  oggetti: RefObject<Map<number, OggettoATerra>>;
+  statoGiocatore: RefObject<StatoGiocatore>;
+  zaino: Zaino;
+  atlante: THREE.Texture;
+}) {
+  const { camera } = useThree();
+  const [visibili, setVisibili] = useState<{ id: number; tipo: number }[]>([]);
+  const firma = useRef("");
+  const mesh = useRef(new Map<number, THREE.Mesh>());
+  const materiale = useMemo(
+    () => new THREE.MeshBasicMaterial({ map: atlante, alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: true }),
+    [atlante]
+  );
+  const geometrie = useMemo(() => new Map<number, THREE.BufferGeometry>(), []);
+  const geometria = (tipo: number) => {
+    let g = geometrie.get(tipo);
+    if (!g) geometrie.set(tipo, (g = geometriaOggetto(BLOCCHI[tipo].lato)));
+    return g;
+  };
+  useEffect(
+    () => () => {
+      materiale.dispose();
+      for (const g of geometrie.values()) g.dispose();
+    },
+    [materiale, geometrie]
+  );
+
+  useFrame((_, delta) => {
+    const mappa = oggetti.current;
+    const ora = performance.now();
+    const g = statoGiocatore.current;
+    if (document.pointerLockElement) {
+      const dt = Math.min(delta, 0.05);
+      for (const o of [...mappa.values()]) {
+        if (ora - o.nato > DURATA_OGGETTO_MS || o.p.y < -10) {
+          mappa.delete(o.id);
+          continue;
+        }
+        aggiornaOggettoATerra(o, mondo, dt);
+        if (g.vivo && daRaccogliere(o, g.p, ora)) {
+          zaino.raccogli(o.tipo);
+          mappa.delete(o.id);
+        }
+      }
+    }
+
+    materiale.color.setScalar(0.35 + 0.65 * LUCE_GIORNO.value);
+    for (const [id, m] of mesh.current) {
+      const o = mappa.get(id);
+      if (!o) continue;
+      const dx = o.p.x - camera.position.x;
+      const dz = o.p.z - camera.position.z;
+      m.position.set(o.p.x, o.p.y + 0.25 + Math.sin(ora / 400 + id) * 0.06 - (dx * dx + dz * dz) * CURVATURA, o.p.z);
+      m.rotation.y = ora / 700 + id;
+    }
+
+    const nuova = [...mappa.keys()].join(",");
+    if (nuova !== firma.current) {
+      firma.current = nuova;
+      setVisibili([...mappa.values()].map((o) => ({ id: o.id, tipo: o.tipo })));
+    }
+  });
+
+  return (
+    <>
+      {visibili.map((o) => (
+        <mesh
+          key={o.id}
+          ref={(m) => {
+            if (m) mesh.current.set(o.id, m);
+            else mesh.current.delete(o.id);
+          }}
+          geometry={geometria(o.tipo)}
+          material={materiale}
+          scale={0.35}
+        />
+      ))}
     </>
   );
 }
@@ -3680,9 +4248,11 @@ function Gioco({
   const mostri = useRef(new Map<number, Mostro>());
   const colpiRicevuti = useRef<ColpoRicevuto[]>([]);
   const statoGiocatore = useRef<StatoGiocatore>({ p: new THREE.Vector3(), vivo: true });
-  // Rinascendo i mostri spariscono, come quando si chiude e riapre il mondo
+  // Cibo e altri oggetti lasciati per terra
+  const oggettiATerra = useRef(new Map<number, OggettoATerra>());
+  // Rinascendo il mondo resta com'è: i mostri uccisi restano morti, quelli intrappolati restano
+  // in trappola e il cibo per terra resta dov'era. Si annullano solo i colpi non ancora arrivati.
   useEffect(() => {
-    mostri.current.clear();
     colpiRicevuti.current = [];
   }, [rinascita]);
   const [idRemoti, setIdRemoti] = useState<number[]>([]);
@@ -3866,7 +4436,17 @@ function Gioco({
       />
       {rete && <AltriGiocatori ids={idRemoti} remoti={remoti} />}
       {avvio.modalita === "sopravvivenza" && (
-        <Mostri mondo={mondo} mostri={mostri} statoGiocatore={statoGiocatore} colpiRicevuti={colpiRicevuti} modifica={modifica} />
+        <>
+          <Mostri
+            mondo={mondo}
+            mostri={mostri}
+            statoGiocatore={statoGiocatore}
+            colpiRicevuti={colpiRicevuti}
+            modifica={modifica}
+            oggettiATerra={oggettiATerra}
+          />
+          <OggettiATerra mondo={mondo} oggetti={oggettiATerra} statoGiocatore={statoGiocatore} zaino={zaino} atlante={atlante} />
+        </>
       )}
 
       <Giocatore
@@ -3924,7 +4504,7 @@ function disegnaIcona(atlante: HTMLCanvasElement, tipo: number) {
     return canvas.toDataURL();
   }
   if (def.forma || def.oggetto) {
-    tessera(def.lato, 4, 4, 56, 56);
+    tessera(def.icona ?? def.lato, 4, 4, 56, 56);
     return canvas.toDataURL();
   }
 
@@ -4504,6 +5084,7 @@ function Partita({ avvio, onEsci }: { avvio: Avvio; onEsci: () => void }) {
                   <li>1-9 o rotella: cambia slot · Q: zaino e fabbricazione (legno → assi → bastoni → picconi) · ESC: pausa</li>
                   <li>La pietra si scava solo con un piccone · Cadere da più di 3 blocchi fa male · Sott&apos;acqua hai 10 secondi di fiato</li>
                   <li>Di notte e nelle grotte arrivano zombie e creeper: colpiscili col click sinistro (col piccone fai più danno) · Vicino alle torce non compaiono</li>
+                  <li>Di giorno al sole i mostri bruciano · Morendo lasciano carne marcia: raccoglila e mangiala col click destro · Se li chiudi in trappola restano lì, anche se muori</li>
                 </>
               ) : (
                 <>
