@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Giochi Online - Gioca Gratis ai Migliori Giochi HTML5",
+  title: "Abdul Game - Gioca Gratis ai Migliori Giochi Online",
   description: "Gioca gratis a Minecraft 3D e tanti altri giochi online. Costruisci, esplora e divertiti senza download!",
 };
 
