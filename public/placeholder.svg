@@ -1,0 +1,14 @@
+<svg width="800" height="450" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="placeholder-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4b5563;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1f2937;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <rect width="800" height="450" fill="url(#placeholder-bg)"/>
+  
+  <text x="400" y="225" font-family="Arial, sans-serif" font-size="120" fill="#6b7280" text-anchor="middle">
+    🎮
+  </text>
+</svg>
