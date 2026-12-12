@@ -4903,28 +4903,30 @@ function Partita({ avvio, onEsci }: { avvio: Avvio; onEsci: () => void }) {
             {aria < ARIA_SEC && <Bolle aria={aria} />}
           </div>
         )}
-        <ul className="flex bg-black/50 border-2 border-neutral-900 p-0.5" aria-label="Hotbar">
+        <ul className="flex gap-1" aria-label="Hotbar" style={{ imageRendering: 'pixelated' }}>
           {hotbar.map((tipo, i) => (
             <li
               key={i}
               aria-label={`Slot ${i + 1}: ${nomeOggetto(tipo)}${sopravvivenza && tipo ? `, ${scorte[tipo] ?? 0}` : ""}`}
               aria-current={i === slot}
-              className={`relative w-12 h-12 flex items-center justify-center border-2 ${
-                i === slot ? "border-white bg-white/20" : "border-neutral-500/60"
+              className={`relative w-14 h-14 flex items-center justify-center ${
+                i === slot 
+                  ? "bg-[#8b8b8b] shadow-[inset_-2px_-2px_0_#ffffff,inset_2px_2px_0_#373737,0_0_0_2px_#ffffff]" 
+                  : "bg-[#8b8b8b] shadow-[inset_-2px_-2px_0_#ffffff,inset_2px_2px_0_#373737]"
               }`}
             >
               <Icona tipo={tipo} icone={icone} />
               {sopravvivenza ? (
                 <>
-                  <span className="absolute top-0 left-0.5 text-[9px] text-neutral-300 font-mono">{i + 1}</span>
+                  <span className="absolute top-0.5 left-1 text-[10px] text-white font-mono drop-shadow-[1px_1px_0_#000]">{i + 1}</span>
                   {tipo !== 0 && (
-                    <span className="absolute bottom-0 right-0.5 text-[11px] font-bold text-white font-mono drop-shadow-[1px_1px_0_#000]">
+                    <span className="absolute bottom-0.5 right-1 text-[11px] font-bold text-white font-mono drop-shadow-[1px_1px_0_#000]">
                       {scorte[tipo] ?? 0}
                     </span>
                   )}
                 </>
               ) : (
-                <span className="absolute bottom-0 right-1 text-[10px] text-white font-mono">{i + 1}</span>
+                <span className="absolute bottom-0.5 right-1 text-[11px] text-white font-mono drop-shadow-[1px_1px_0_#000]">{i + 1}</span>
               )}
             </li>
           ))}
