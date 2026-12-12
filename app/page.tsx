@@ -10,7 +10,7 @@ const giochi = [
     titolo: "AbdulCraft",
     descrizione: "Costruisci, esplora e sopravvivi in un mondo fatto di blocchi",
     categoria: "Avventura • Survival",
-    immagine: "/abdulcraft-thumb.svg",
+    immagine: "/Abdulcraft_image.jpeg",
     url: "/abdulcraft",
     featured: true,
   },
