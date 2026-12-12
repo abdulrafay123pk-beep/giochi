@@ -4550,21 +4550,31 @@ function Icona({ tipo, icone, grande = false }: { tipo: number; icone: Record<nu
 const FORMA_CUORE = "M1 0h3v1h1v1h1V1h1V0h3v1h1v3H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1z";
 function Cuori({ vita }: { vita: number }) {
   return (
-    <div className="flex gap-px" role="img" aria-label={`Salute: ${vita} su ${VITA_MAX}`}>
+    <div className="flex gap-0.5" role="img" aria-label={`Salute: ${vita} su ${VITA_MAX}`}>
       {Array.from({ length: VITA_MAX / 2 }, (_, i) => {
         const pieno = vita >= (i + 1) * 2;
         const meta = !pieno && vita === i * 2 + 1;
         return (
-          <svg key={i} viewBox="0 0 11 10" width="22" height="20" aria-hidden="true" shapeRendering="crispEdges">
-            <path d={FORMA_CUORE} fill="#2b0a0a" transform="translate(0 0.5)" />
-            <path d={FORMA_CUORE} fill="#4a1a1a" transform="translate(0.5 0.5) scale(0.9)" />
+          <svg key={i} viewBox="0 0 11 10" width="24" height="22" aria-hidden="true" shapeRendering="crispEdges">
+            {/* Ombra nera */}
+            <path d={FORMA_CUORE} fill="#000000" transform="translate(0.5 1)" opacity="0.3" />
+            {/* Bordo scuro del cuore */}
+            <path d={FORMA_CUORE} fill="#7a0000" transform="translate(0 0)" />
+            {/* Cuore pieno rosso */}
             {(pieno || meta) && (
               <path
                 d={FORMA_CUORE}
-                fill="#e02222"
-                transform="translate(0.5 0.5) scale(0.9)"
+                fill="#ff0000"
+                transform="translate(0 0)"
                 style={meta ? { clipPath: "inset(0 50% 0 0)" } : undefined}
               />
+            )}
+            {/* Highlight bianco in alto a sinistra */}
+            {(pieno || meta) && (
+              <>
+                <rect x="2" y="1" width="2" height="1" fill="#ff9999" />
+                <rect x="7" y="1" width="2" height="1" fill="#ff9999" />
+              </>
             )}
           </svg>
         );
