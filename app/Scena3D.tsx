@@ -4934,136 +4934,203 @@ function Partita({ avvio, onEsci }: { avvio: Avvio; onEsci: () => void }) {
       {/* Inventario (tasto Q): clicca un oggetto per metterlo nello slot selezionato */}
       {inventario && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/60" role="dialog" aria-label="Inventario">
-          <div className="bg-[#c6c6c6] p-4 font-mono text-[#3f3f3f] rounded-sm shadow-[inset_-4px_-4px_0_#555555,inset_4px_4px_0_#ffffff,0_0_0_3px_#000000] max-w-[95vw] max-h-[95vh] overflow-auto">
-            <div className="flex justify-between items-baseline mb-2 gap-4">
-              <h2 className="font-bold">Inventario</h2>
-              {/* Nome dell'oggetto sotto il mouse, come il tooltip di Minecraft */}
-              <p className="text-sm min-h-5 bg-[#100010]/90 text-white px-2 empty:invisible" aria-live="polite">
-                {nomeEvidenziato ?? ""}
-              </p>
-            </div>
+          <div className="bg-[#c6c6c6] p-3 font-mono text-[#3f3f3f] shadow-[inset_-4px_-4px_0_#555555,inset_4px_4px_0_#ffffff,0_0_0_3px_#000000] max-w-[95vw] max-h-[95vh] overflow-auto">
             {sopravvivenza ? (
-              <>
-                <h3 className="font-bold mb-1 text-sm">Zaino · clicca un oggetto per metterlo nello slot</h3>
-                {Object.keys(scorte).length === 0 ? (
-                  <p className="text-sm py-3">
-                    Lo zaino è vuoto. Tieni premuto il tasto sinistro su un albero per prendere il legno.
-                  </p>
-                ) : (
-                  <ul className="grid grid-cols-6 sm:grid-cols-8 gap-0.5" aria-label="Zaino">
-                    {Object.entries(scorte).map(([id, quantita]) => {
-                      const tipo = Number(id);
-                      return (
-                        <li key={tipo}>
+              <div className="flex gap-4">
+                {/* Colonna sinistra: Player Model + Armor */}
+                <div className="flex flex-col gap-2">
+                  {/* Player Preview */}
+                  <div className="w-28 h-40 bg-[#8b8b8b] shadow-[inset_2px_2px_0_#373737,inset_-2px_-2px_0_#ffffff] flex items-center justify-center">
+                    <div className="text-6xl">🧍</div>
+                  </div>
+                  {/* Armor Slots */}
+                  <div className="grid grid-cols-1 gap-0.5">
+                    <button className={CASELLA + " w-14 h-14"} disabled title="Helmet">
+                      <span className="text-xs">⛑️</span>
+                    </button>
+                    <button className={CASELLA + " w-14 h-14"} disabled title="Chestplate">
+                      <span className="text-xs">🦺</span>
+                    </button>
+                    <button className={CASELLA + " w-14 h-14"} disabled title="Leggings">
+                      <span className="text-xs">👖</span>
+                    </button>
+                    <button className={CASELLA + " w-14 h-14"} disabled title="Boots">
+                      <span className="text-xs">👢</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Colonna destra: Crafting + Inventory */}
+                <div className="flex flex-col gap-3">
+                  {/* Header */}
+                  <div className="flex justify-between items-baseline">
+                    <h2 className="font-bold text-base">Crafting</h2>
+                    <p className="text-xs min-h-4 bg-[#100010]/90 text-white px-2 empty:invisible" aria-live="polite">
+                      {nomeEvidenziato ?? ""}
+                    </p>
+                  </div>
+
+                  {/* Crafting Grid 2x2 + Arrow + Result */}
+                  <div className="flex items-center gap-2">
+                    <div className="grid grid-cols-2 gap-0.5">
+                      {[0, 1, 2, 3].map((i) => (
+                        <button key={i} className={CASELLA} disabled>
+                          <span className="text-xs opacity-30">□</span>
+                        </button>
+                      ))}
+                    </div>
+                    <div className="text-2xl px-1">→</div>
+                    <button className={CASELLA + " w-16 h-16"} disabled>
+                      <span className="text-xs opacity-30">□</span>
+                    </button>
+                  </div>
+
+                  {/* Inventory Grid */}
+                  <div>
+                    <h3 className="font-bold text-sm mb-1">Inventory</h3>
+                    {Object.keys(scorte).length === 0 ? (
+                      <p className="text-xs py-2">
+                        Empty. Hold left click on a tree to get wood.
+                      </p>
+                    ) : (
+                      <ul className="grid grid-cols-9 gap-0.5 mb-2" aria-label="Zaino">
+                        {Object.entries(scorte).map(([id, quantita]) => {
+                          const tipo = Number(id);
+                          return (
+                            <li key={tipo}>
+                              <button
+                                type="button"
+                                title={`${nomeOggetto(tipo)} (${quantita})`}
+                                aria-label={`${nomeOggetto(tipo)}, ${quantita}: metti nello slot ${slot + 1}`}
+                                onClick={() => assegna(tipo)}
+                                onMouseEnter={() => setNomeEvidenziato(`${nomeOggetto(tipo)} ×${quantita}`)}
+                                onMouseLeave={() => setNomeEvidenziato(null)}
+                                className={`${CASELLA} hover:bg-[#a8a8a8] w-11 h-11`}
+                              >
+                                <Icona tipo={tipo} icone={icone} />
+                                <span className="absolute bottom-0.5 right-0.5 text-[10px] font-bold text-white drop-shadow-[1px_1px_0_#3f3f3f]">
+                                  {quantita}
+                                </span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </div>
+
+                  {/* Hotbar */}
+                  <div>
+                    <ul className="flex gap-0.5" aria-label="Hotbar">
+                      {hotbar.map((tipo, i) => (
+                        <li key={i}>
                           <button
                             type="button"
-                            title={`${nomeOggetto(tipo)} (${quantita})`}
-                            aria-label={`${nomeOggetto(tipo)}, ${quantita}: metti nello slot ${slot + 1}`}
-                            onClick={() => assegna(tipo)}
-                            onMouseEnter={() => setNomeEvidenziato(`${nomeOggetto(tipo)} ×${quantita}`)}
+                            title={nomeOggetto(tipo)}
+                            aria-label={`Slot ${i + 1}: ${nomeOggetto(tipo)}`}
+                            aria-pressed={i === slot}
+                            onClick={() => setSlot(i)}
+                            onMouseEnter={() => setNomeEvidenziato(tipo ? nomeOggetto(tipo) : null)}
                             onMouseLeave={() => setNomeEvidenziato(null)}
-                            onFocus={() => setNomeEvidenziato(`${nomeOggetto(tipo)} ×${quantita}`)}
-                            onBlur={() => setNomeEvidenziato(null)}
-                            className={`${CASELLA} hover:bg-[#a8a8a8]`}
+                            className={`${CASELLA} w-11 h-11 ${i === slot ? "outline-2 outline-white -outline-offset-1 z-10" : "hover:bg-[#a8a8a8]"}`}
                           >
-                            <Icona tipo={tipo} icone={icone} grande />
-                            <span className="absolute bottom-0.5 right-1 text-[12px] font-bold text-white drop-shadow-[1px_1px_0_#3f3f3f]">
-                              {quantita}
+                            <Icona tipo={tipo} icone={icone} />
+                            <span className="absolute bottom-0.5 right-0.5 text-[10px] font-bold text-white drop-shadow-[1px_1px_0_#3f3f3f]">
+                              {sopravvivenza && tipo ? (scorte[tipo] ?? 0) : i + 1}
                             </span>
                           </button>
                         </li>
-                      );
-                    })}
-                  </ul>
-                )}
+                      ))}
+                    </ul>
+                  </div>
 
-                <h3 className="font-bold mt-4 mb-1 text-sm">Fabbricazione</h3>
-                <p className="text-xs mb-1">
-                  Tronco → assi → bastoni → piccone di legno. Tieni il piccone in mano per scavare la roccia: senza, la
-                  pietra non lascia niente.
-                </p>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1" aria-label="Ricette">
-                  {RICETTE.map((r) => {
-                    const possibile = puoiFabbricare(scorte, r);
-                    const testo = r.ingredienti.map(([t, n]) => `${n} ${nomeOggetto(t)}`).join(" + ");
-                    return (
-                      <li key={r.risultato}>
-                        <button
-                          type="button"
-                          disabled={!possibile}
-                          onClick={() => fabbrica(r)}
-                          aria-label={`Fabbrica ${r.quantita} ${nomeOggetto(r.risultato)} con ${testo}${possibile ? "" : " (ingredienti mancanti)"}`}
-                          className="w-full flex items-center gap-2 text-left px-2 py-1 bg-[#8b8b8b] shadow-[inset_2px_2px_0_#373737,inset_-2px_-2px_0_#ffffff] hover:bg-[#a8a8a8] disabled:opacity-50 disabled:hover:bg-[#8b8b8b] disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
-                        >
-                          <Icona tipo={r.risultato} icone={icone} />
-                          <span className="text-xs leading-tight">
-                            <b>
-                              {nomeOggetto(r.risultato)} ×{r.quantita}
-                            </b>
-                            <br />
-                            {testo}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </>
+                  {/* Crafting Recipes - Collapsible */}
+                  <details className="text-xs">
+                    <summary className="cursor-pointer font-bold mb-1">Recipes (click to expand)</summary>
+                    <ul className="grid grid-cols-2 gap-1 mt-2" aria-label="Ricette">
+                      {RICETTE.map((r) => {
+                        const possibile = puoiFabbricare(scorte, r);
+                        const testo = r.ingredienti.map(([t, n]) => `${n} ${nomeOggetto(t)}`).join(" + ");
+                        return (
+                          <li key={r.risultato}>
+                            <button
+                              type="button"
+                              disabled={!possibile}
+                              onClick={() => fabbrica(r)}
+                              className="w-full flex items-center gap-1 text-left px-1.5 py-1 bg-[#8b8b8b] shadow-[inset_2px_2px_0_#373737,inset_-2px_-2px_0_#ffffff] hover:bg-[#a8a8a8] disabled:opacity-50 disabled:hover:bg-[#8b8b8b] disabled:cursor-not-allowed"
+                            >
+                              <Icona tipo={r.risultato} icone={icone} />
+                              <span className="text-[10px] leading-tight">
+                                <b>{nomeOggetto(r.risultato)} ×{r.quantita}</b>
+                                <br />
+                                {testo}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </details>
+                </div>
+              </div>
             ) : (
-              <ul className="grid grid-cols-6 sm:grid-cols-8 gap-0.5" aria-label="Oggetti">
-                {INVENTARIO.map((tipo) => (
-                  <li key={tipo}>
-                    <button
-                      type="button"
-                      title={BLOCCHI[tipo].nome}
-                      aria-label={`${BLOCCHI[tipo].nome}: metti nello slot ${slot + 1}`}
-                      onClick={() => assegna(tipo)}
-                      onMouseEnter={() => setNomeEvidenziato(BLOCCHI[tipo].nome)}
-                      onMouseLeave={() => setNomeEvidenziato(null)}
-                      onFocus={() => setNomeEvidenziato(BLOCCHI[tipo].nome)}
-                      onBlur={() => setNomeEvidenziato(null)}
-                      className={`${CASELLA} hover:bg-[#a8a8a8]`}
-                    >
-                      <Icona tipo={tipo} icone={icone} grande />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              /* Modalità Creativa */
+              <div>
+                <div className="flex justify-between items-baseline mb-2">
+                  <h2 className="font-bold">Inventario</h2>
+                  <p className="text-sm min-h-5 bg-[#100010]/90 text-white px-2 empty:invisible" aria-live="polite">
+                    {nomeEvidenziato ?? ""}
+                  </p>
+                </div>
+                <ul className="grid grid-cols-6 sm:grid-cols-8 gap-0.5 mb-3" aria-label="Oggetti">
+                  {INVENTARIO.map((tipo) => (
+                    <li key={tipo}>
+                      <button
+                        type="button"
+                        title={BLOCCHI[tipo].nome}
+                        aria-label={`${BLOCCHI[tipo].nome}: metti nello slot ${slot + 1}`}
+                        onClick={() => assegna(tipo)}
+                        onMouseEnter={() => setNomeEvidenziato(BLOCCHI[tipo].nome)}
+                        onMouseLeave={() => setNomeEvidenziato(null)}
+                        className={`${CASELLA} hover:bg-[#a8a8a8]`}
+                      >
+                        <Icona tipo={tipo} icone={icone} grande />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <h3 className="font-bold mb-1 text-sm">Hotbar</h3>
+                <ul className="flex gap-0.5" aria-label="Hotbar">
+                  {hotbar.map((tipo, i) => (
+                    <li key={i}>
+                      <button
+                        type="button"
+                        title={nomeOggetto(tipo)}
+                        aria-label={`Slot ${i + 1}: ${nomeOggetto(tipo)}`}
+                        aria-pressed={i === slot}
+                        onClick={() => setSlot(i)}
+                        onMouseEnter={() => setNomeEvidenziato(tipo ? nomeOggetto(tipo) : null)}
+                        onMouseLeave={() => setNomeEvidenziato(null)}
+                        className={`${CASELLA} ${i === slot ? "outline-3 outline-white -outline-offset-1 z-10" : "hover:bg-[#a8a8a8]"}`}
+                      >
+                        <Icona tipo={tipo} icone={icone} grande />
+                        <span className="absolute bottom-0.5 right-1 text-[11px] font-bold text-white drop-shadow-[1px_1px_0_#3f3f3f]">
+                          {i + 1}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
 
-            <h3 className="font-bold mt-4 mb-1 text-sm">Hotbar · clicca lo slot da riempire</h3>
-            <ul className="flex gap-0.5" aria-label="Slot della hotbar">
-              {hotbar.map((tipo, i) => (
-                <li key={i}>
-                  <button
-                    type="button"
-                    title={nomeOggetto(tipo)}
-                    aria-label={`Slot ${i + 1}: ${nomeOggetto(tipo)}`}
-                    aria-pressed={i === slot}
-                    onClick={() => setSlot(i)}
-                    onMouseEnter={() => setNomeEvidenziato(tipo ? nomeOggetto(tipo) : null)}
-                    onMouseLeave={() => setNomeEvidenziato(null)}
-                    className={`${CASELLA} ${i === slot ? "outline-3 outline-white -outline-offset-1 z-10" : "hover:bg-[#a8a8a8]"}`}
-                  >
-                    <Icona tipo={tipo} icone={icone} grande />
-                    <span className="absolute bottom-0.5 right-1 text-[11px] font-bold text-white drop-shadow-[1px_1px_0_#3f3f3f]">
-                      {sopravvivenza && tipo ? (scorte[tipo] ?? 0) : i + 1}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-
-            <div className="flex justify-between items-center mt-4 gap-4">
-              <p className="text-sm">
-                Slot {slot + 1}: <b>{nomeOggetto(hotbar[slot])}</b>
-              </p>
+            <div className="flex justify-end mt-3">
               <button
                 type="button"
                 onClick={riprendi}
-                className="bg-neutral-600 text-white border-2 border-neutral-900 px-4 py-2 hover:bg-neutral-500 focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                className="bg-neutral-600 text-white border-2 border-neutral-900 px-3 py-1.5 hover:bg-neutral-500 text-sm"
               >
-                Torna al gioco (Q)
+                Close (Q)
               </button>
             </div>
           </div>
