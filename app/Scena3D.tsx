@@ -5370,13 +5370,14 @@ function Menu({ onAvvia }: { onAvvia: (avvio: Avvio) => void }) {
     <main
       className="relative min-h-screen w-full flex items-center justify-center overflow-y-auto text-white font-sans"
       style={{
-        backgroundColor: "#1a1510",
-        backgroundImage: sfondo ? `url(${sfondo})` : undefined,
-        backgroundSize: "128px 128px",
-        imageRendering: "pixelated",
+        backgroundColor: "#0a0a0f",
+        backgroundImage: "linear-gradient(to bottom, rgba(0,0,0,0.85), rgba(0,0,0,0.75), rgba(0,0,0,0.85)), url('/Abdulcraft_image.jpeg')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
       }}
     >
-      <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-black/80" aria-hidden="true" />
+      <div className="absolute inset-0 backdrop-blur-md" aria-hidden="true" />
 
       <div className="relative z-10 w-[min(42rem,94vw)] py-12 space-y-8">
         <header className="flex flex-col items-center text-center space-y-3">
