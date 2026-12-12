@@ -5478,41 +5478,37 @@ function Menu({ onAvvia }: { onAvvia: (avvio: Avvio) => void }) {
         </header>
 
         {schermata === "principale" && (
-          <nav aria-label="Menu principale" className="flex flex-col gap-4 max-w-md mx-auto">
+          <nav aria-label="Menu principale" className="flex flex-col gap-3">
             {mondi.length > 0 && (
               <button 
                 type="button" 
-                className="group relative bg-gradient-to-b from-indigo-700 to-indigo-800 hover:from-indigo-600 hover:to-indigo-700 text-white font-semibold text-xl py-4 px-6 rounded-lg shadow-xl hover:shadow-2xl transition-all duration-200 hover:scale-[1.02] border-2 border-indigo-600/50 hover:border-indigo-500/70" 
+                className={PULSANTE}
                 onClick={() => vai("carica")}
               >
-                <span className="relative z-10">Carica mondo</span>
-                <div className="absolute inset-0 bg-gradient-to-r from-indigo-400/0 via-indigo-400/10 to-indigo-400/0 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg"></div>
+                Carica mondo
               </button>
             )}
             <button 
               type="button" 
-              className="group relative bg-gradient-to-b from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white font-semibold text-xl py-4 px-6 rounded-lg shadow-xl hover:shadow-2xl transition-all duration-200 hover:scale-[1.02] border-2 border-gray-900/50 hover:border-indigo-500/50" 
+              className={PULSANTE}
               onClick={() => vai("singolo")} 
               autoFocus
             >
-              <span className="relative z-10">Nuovo mondo</span>
-              <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/0 via-indigo-500/10 to-indigo-500/0 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg"></div>
+              Nuovo mondo
             </button>
             <button 
               type="button" 
-              className="group relative bg-gradient-to-b from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white font-semibold text-xl py-4 px-6 rounded-lg shadow-xl hover:shadow-2xl transition-all duration-200 hover:scale-[1.02] border-2 border-gray-900/50 hover:border-indigo-500/50"
+              className={PULSANTE}
               onClick={() => vai("multi")}
             >
-              <span className="relative z-10">Giocatore multiplo</span>
-              <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/0 via-indigo-500/10 to-indigo-500/0 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg"></div>
+              Giocatore multiplo
             </button>
             <button 
               type="button" 
-              className="group relative bg-gradient-to-b from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white font-semibold text-xl py-4 px-6 rounded-lg shadow-xl hover:shadow-2xl transition-all duration-200 hover:scale-[1.02] border-2 border-gray-900/50 hover:border-indigo-500/50"
+              className={PULSANTE}
               onClick={() => vai("impostazioni")}
             >
-              <span className="relative z-10">Impostazioni</span>
-              <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/0 via-indigo-500/10 to-indigo-500/0 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg"></div>
+              Impostazioni
             </button>
             <p className="text-center text-xs text-neutral-400 pt-2">
               Giochi come <b className="text-neutral-200">{nomeGiocatore}</b> · distanza di vista {impostazioni.vista} chunk
