@@ -5559,57 +5559,57 @@ function Menu({ onAvvia }: { onAvvia: (avvio: Avvio) => void }) {
         )}
 
         {schermata === "carica" && (
-          <div className="space-y-6" aria-label="Carica mondo">
-            <h2 className="text-3xl font-bold text-center text-white">I tuoi mondi</h2>
+          <div className="space-y-4" aria-label="Carica mondo">
+            <h2 className="text-xl font-bold text-center">I tuoi mondi</h2>
             
             {mondi.length === 0 ? (
-              <p className="text-center text-gray-400">Nessun mondo salvato</p>
+              <p className="text-center text-sm text-neutral-300">Nessun mondo salvato</p>
             ) : (
-              <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
+              <div className="space-y-3 max-h-[60vh] overflow-y-auto">
                 {mondi.sort((a, b) => b.ultimoAccesso - a.ultimoAccesso).map((mondo) => (
-                  <button
+                  <div
                     key={mondo.id}
-                    type="button"
-                    onClick={() => caricaMondo(mondo)}
-                    className="w-full group relative bg-gray-800/60 hover:bg-gray-800/80 border-2 border-gray-700 hover:border-indigo-500 rounded-xl p-4 transition-all duration-200 hover:scale-[1.01] text-left"
+                    className="relative"
                   >
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <h3 className="text-lg font-bold text-white mb-1">{mondo.nome}</h3>
-                        <div className="flex flex-wrap gap-2 text-xs text-gray-400">
-                          <span className="px-2 py-1 bg-gray-900/50 rounded">
-                            {MODALITA[mondo.modalita].nome}
-                          </span>
-                          <span className="px-2 py-1 bg-gray-900/50 rounded">
-                            {ORE[mondo.ora].nome}
-                          </span>
-                          <span className="px-2 py-1 bg-gray-900/50 rounded">
-                            {LUOGHI[mondo.luogo]}
-                          </span>
+                    <button
+                      type="button"
+                      onClick={() => caricaMondo(mondo)}
+                      className="w-full text-left bg-[#3a3a3a] border-2 border-[#8b8b8b] hover:bg-[#5b6fb8] p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 transition-colors"
+                    >
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1 font-mono">
+                          <h3 className="text-base font-bold text-white mb-1">{mondo.nome}</h3>
+                          <div className="flex flex-wrap gap-2 text-xs text-neutral-300">
+                            <span>{MODALITA[mondo.modalita].nome}</span>
+                            <span>·</span>
+                            <span>{ORE[mondo.ora].nome}</span>
+                            <span>·</span>
+                            <span>{LUOGHI[mondo.luogo]}</span>
+                          </div>
+                          <p className="text-xs text-neutral-400 mt-1">
+                            Ultimo accesso: {new Date(mondo.ultimoAccesso).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                          </p>
                         </div>
-                        <p className="text-xs text-gray-500 mt-2">
-                          Ultimo accesso: {new Date(mondo.ultimoAccesso).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                        </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={(e) => rimuoviMondo(mondo.id, e)}
-                        className="ml-3 w-8 h-8 flex items-center justify-center rounded-lg bg-red-900/30 hover:bg-red-900/50 border border-red-700/50 hover:border-red-600 transition-all"
-                        aria-label="Elimina mondo"
-                      >
-                        <svg className="w-4 h-4 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                      </button>
-                    </div>
-                  </button>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => rimuoviMondo(mondo.id, e)}
+                      className="absolute top-3 right-3 w-6 h-6 flex items-center justify-center bg-red-800 hover:bg-red-700 border border-black transition-colors"
+                      aria-label="Elimina mondo"
+                    >
+                      <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
                 ))}
               </div>
             )}
 
             <button 
               type="button" 
-              className="w-full bg-gradient-to-b from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
+              className={PULSANTE}
               onClick={() => vai("principale")}
             >
               Indietro
