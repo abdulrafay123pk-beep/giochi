@@ -5077,36 +5077,99 @@ function Partita({ avvio, onEsci }: { avvio: Avvio; onEsci: () => void }) {
           inGioco || inventario || morte ? "hidden" : ""
         }`}
       >
-          <div className="text-center text-white font-mono space-y-4 px-6">
-            <h1 className="text-5xl font-bold tracking-wider text-neutral-100 drop-shadow-[4px_4px_0_#3f3f46]">
-              ABDULCRAFT
-            </h1>
-            <p className="inline-block bg-neutral-700 border-2 border-neutral-900 px-8 py-3 text-lg shadow-[inset_-2px_-4px_0_#27272a,inset_2px_2px_0_#a1a1aa]">
-              Clicca per giocare
-            </p>
-            <p className="text-sm text-yellow-200">Modalità {MODALITA[avvio.modalita].nome}</p>
-            {rete && <p className="text-sm text-green-300">Connesso come {rete.nome} · gli altri ti vedono già nel mondo</p>}
-            <ul className="text-sm text-neutral-300 space-y-1 pt-2">
-              <li>W A S D: muoviti · Spazio: salta / nuota · Shift: corri</li>
-              {sopravvivenza ? (
-                <>
-                  <li>Tieni premuto il click sinistro: scava e raccogli · Click destro: piazza dallo zaino</li>
-                  <li>1-9 o rotella: cambia slot · Q: zaino e fabbricazione (legno → assi → bastoni → picconi) · ESC: pausa</li>
-                  <li>La pietra si scava solo con un piccone · Cadere da più di 3 blocchi fa male · Sott&apos;acqua hai 10 secondi di fiato</li>
-                  <li>Di notte e nelle grotte arrivano zombie e creeper: colpiscili col click sinistro (col piccone fai più danno) · Vicino alle torce non compaiono</li>
-                  <li>Di giorno al sole i mostri bruciano · Morendo lasciano carne marcia: raccoglila e mangiala col click destro · Se li chiudi in trappola restano lì, anche se muori</li>
-                </>
-              ) : (
-                <>
-                  <li>F o doppio Spazio: vola (Spazio sali, Shift scendi)</li>
-                  <li>Click sinistro o Alt + Click: scava · Click destro: piazza · Click centrale: prendi blocco</li>
-                  <li>1-9 o rotella: cambia blocco · Q: inventario (torce, porte, picconi...) · ESC: pausa</li>
-                </>
-              )}
-              <li>Click destro su una porta: apri / chiudi · Torce e pietra luminosa fanno luce</li>
-              <li className="text-neutral-400">Un giorno dura 20 minuti: il sole tramonta, arrivano la luna e le stelle</li>
-              <li className="text-neutral-400">Mondo infinito fino a ±30.000.000 blocchi · l&apos;orizzonte si curva come su un pianeta</li>
-            </ul>
+          <div className="text-center text-white font-mono px-6 max-w-2xl w-full">
+            {/* Menu di pausa durante il gioco */}
+            {avvio.chiave > 0 && (
+              <div className="space-y-3" onClick={(e) => e.stopPropagation()}>
+                <h2 className="text-2xl font-bold mb-6">Menu di gioco</h2>
+                
+                {/* Pulsante principale */}
+                <button
+                  type="button"
+                  onClick={riprendi}
+                  className={PULSANTE + " w-full text-xl"}
+                >
+                  Back to Game
+                </button>
+
+                {/* Griglia 2x2 */}
+                <div className="grid grid-cols-2 gap-3">
+                  <button type="button" className={PULSANTE} disabled>
+                    Achievements
+                  </button>
+                  <button type="button" className={PULSANTE} disabled>
+                    Statistics
+                  </button>
+                  <button type="button" className={PULSANTE} disabled>
+                    Friends
+                  </button>
+                  <button type="button" className={PULSANTE} disabled>
+                    Messages
+                  </button>
+                  <button 
+                    type="button" 
+                    className={PULSANTE}
+                    onClick={() => {
+                      document.exitPointerLock();
+                      onEsci();
+                    }}
+                  >
+                    Options...
+                  </button>
+                  <button type="button" className={PULSANTE} disabled>
+                    Invite
+                  </button>
+                </div>
+
+                {/* Pulsante esci */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    document.exitPointerLock();
+                    onEsci();
+                  }}
+                  className={PULSANTE + " w-full text-xl"}
+                >
+                  Save and Quit to Title
+                </button>
+              </div>
+            )}
+
+            {/* Menu iniziale prima di entrare */}
+            {avvio.chiave === 0 && (
+              <>
+                <h1 className="text-5xl font-bold tracking-wider text-neutral-100 drop-shadow-[4px_4px_0_#3f3f46]">
+                  ABDULCRAFT
+                </h1>
+                <p className="inline-block bg-neutral-700 border-2 border-neutral-900 px-8 py-3 text-lg shadow-[inset_-2px_-4px_0_#27272a,inset_2px_2px_0_#a1a1aa] mt-4">
+                  Clicca per giocare
+                </p>
+                <p className="text-sm text-yellow-200 mt-4">Modalità {MODALITA[avvio.modalita].nome}</p>
+                {rete && <p className="text-sm text-green-300 mt-2">Connesso come {rete.nome} · gli altri ti vedono già nel mondo</p>}
+                <ul className="text-sm text-neutral-300 space-y-1 pt-4 text-left max-w-xl mx-auto">
+                  <li>W A S D: muoviti · Spazio: salta / nuota · Shift: corri</li>
+                  {sopravvivenza ? (
+                    <>
+                      <li>Tieni premuto il click sinistro: scava e raccogli · Click destro: piazza dallo zaino</li>
+                      <li>1-9 o rotella: cambia slot · Q: zaino e fabbricazione (legno → assi → bastoni → picconi) · ESC: pausa</li>
+                      <li>La pietra si scava solo con un piccone · Cadere da più di 3 blocchi fa male · Sott&apos;acqua hai 10 secondi di fiato</li>
+                      <li>Di notte e nelle grotte arrivano zombie e creeper: colpiscili col click sinistro (col piccone fai più danno) · Vicino alle torce non compaiono</li>
+                      <li>Di giorno al sole i mostri bruciano · Morendo lasciano carne marcia: raccoglila e mangiala col click destro · Se li chiudi in trappola restano lì, anche se muori</li>
+                    </>
+                  ) : (
+                    <>
+                      <li>F o doppio Spazio: vola (Spazio sali, Shift scendi)</li>
+                      <li>Click sinistro o Alt + Click: scava · Click destro: piazza · Click centrale: prendi blocco</li>
+                      <li>1-9 o rotella: cambia blocco · Q: inventario (torce, porte, picconi...) · ESC: pausa</li>
+                    </>
+                  )}
+                  <li>Click destro su una porta: apri / chiudi · Torce e pietra luminosa fanno luce</li>
+                  <li className="text-neutral-400">Un giorno dura 20 minuti: il sole tramonta, arrivano la luna e le stelle</li>
+                  <li className="text-neutral-400">Mondo infinito fino a ±30.000.000 blocchi · l&apos;orizzonte si curva come su un pianeta</li>
+                </ul>
+              </>
+            )}
           </div>
       </div>
 
