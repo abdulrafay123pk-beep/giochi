@@ -5158,10 +5158,59 @@ const CAMPO =
 const ETICHETTA = "block text-sm text-neutral-300 mb-1";
 
 const CHIAVE_SALVATAGGIO = "mc3d-impostazioni-v1";
+const CHIAVE_MONDI = "mc3d-mondi-salvati-v1";
 
-type Schermata = "principale" | "singolo" | "multi" | "impostazioni";
+type Schermata = "principale" | "singolo" | "multi" | "impostazioni" | "carica";
 
 type Salvataggio = { impostazioni: Impostazioni; opzioni: OpzioniMondo; indirizzo: string | null };
+
+type MondoSalvato = {
+  id: string;
+  nome: string;
+  seme: number;
+  modalita: Modalita;
+  luogo: Luogo;
+  ora: OraInizio;
+  dataCreazione: number;
+  ultimoAccesso: number;
+};
+
+// Legge i mondi salvati
+function leggiMondi(): MondoSalvato[] {
+  try {
+    const grezzo = localStorage.getItem(CHIAVE_MONDI);
+    if (!grezzo) return [];
+    return JSON.parse(grezzo) as MondoSalvato[];
+  } catch {
+    return [];
+  }
+}
+
+// Salva un mondo
+function salvaMondo(mondo: MondoSalvato) {
+  try {
+    const mondi = leggiMondi();
+    const index = mondi.findIndex(m => m.id === mondo.id);
+    if (index >= 0) {
+      mondi[index] = mondo;
+    } else {
+      mondi.push(mondo);
+    }
+    localStorage.setItem(CHIAVE_MONDI, JSON.stringify(mondi));
+  } catch {
+    // spazio esaurito
+  }
+}
+
+// Elimina un mondo
+function eliminaMondo(id: string) {
+  try {
+    const mondi = leggiMondi().filter(m => m.id !== id);
+    localStorage.setItem(CHIAVE_MONDI, JSON.stringify(mondi));
+  } catch {
+    // errore
+  }
+}
 
 // Legge le scelte salvate nel browser, controllando ogni valore (il contenuto può essere stato modificato)
 function leggiSalvataggio(): Partial<Salvataggio> {
@@ -5202,6 +5251,8 @@ function Menu({ onAvvia }: { onAvvia: (avvio: Avvio) => void }) {
   const [connessione, setConnessione] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
   const [sfondo, setSfondo] = useState<string | null>(null);
+  const [mondi, setMondi] = useState<MondoSalvato[]>([]);
+  const [nomeMondo, setNomeMondo] = useState("");
 
   // Carica le scelte salvate e disegna lo sfondo di terra (stessa texture del gioco).
   // Va fatto dopo il primo disegno: il server non conosce il localStorage del browser, e leggerlo
@@ -5212,6 +5263,7 @@ function Menu({ onAvvia }: { onAvvia: (avvio: Avvio) => void }) {
     if (s.impostazioni) setImpostazioni(s.impostazioni);
     if (s.opzioni) setOpzioni(s.opzioni);
     setIndirizzo(s.indirizzo ?? `ws://${window.location.hostname || "localhost"}:8080`);
+    setMondi(leggiMondi());
     setCaricato(true);
 
     const tessera = document.createElement("canvas");
@@ -5248,9 +5300,23 @@ function Menu({ onAvvia }: { onAvvia: (avvio: Avvio) => void }) {
 
   const avviaSingolo = (e: React.FormEvent) => {
     e.preventDefault();
+    const nomeFinale = nomeMondo.trim() || `Mondo ${mondi.length + 1}`;
+    const seme = semeDaTesto(opzioni.seme);
+    const mondo: MondoSalvato = {
+      id: `${Date.now()}-${Math.random()}`,
+      nome: nomeFinale,
+      seme,
+      modalita: opzioni.modalita,
+      luogo: opzioni.luogo,
+      ora: opzioni.ora,
+      dataCreazione: Date.now(),
+      ultimoAccesso: Date.now(),
+    };
+    salvaMondo(mondo);
+    setMondi(leggiMondi());
     onAvvia({
       chiave: Date.now(),
-      seme: semeDaTesto(opzioni.seme),
+      seme,
       tempo: ORE[opzioni.ora].tempo,
       luogo: opzioni.luogo,
       modalita: opzioni.modalita,
@@ -5258,6 +5324,30 @@ function Menu({ onAvvia }: { onAvvia: (avvio: Avvio) => void }) {
       rete: null,
       benvenuto: null,
     });
+  };
+
+  const caricaMondo = (mondo: MondoSalvato) => {
+    // Aggiorna ultimo accesso
+    salvaMondo({ ...mondo, ultimoAccesso: Date.now() });
+    setMondi(leggiMondi());
+    onAvvia({
+      chiave: Date.now(),
+      seme: mondo.seme,
+      tempo: ORE[mondo.ora].tempo,
+      luogo: mondo.luogo,
+      modalita: mondo.modalita,
+      impostazioni: { ...impostazioni, nome: nomeGiocatore },
+      rete: null,
+      benvenuto: null,
+    });
+  };
+
+  const rimuoviMondo = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (confirm("Vuoi davvero eliminare questo mondo?")) {
+      eliminaMondo(id);
+      setMondi(leggiMondi());
+    }
   };
 
   const entraNelServer = async (e: React.FormEvent) => {
@@ -5389,6 +5479,16 @@ function Menu({ onAvvia }: { onAvvia: (avvio: Avvio) => void }) {
 
         {schermata === "principale" && (
           <nav aria-label="Menu principale" className="flex flex-col gap-4 max-w-md mx-auto">
+            {mondi.length > 0 && (
+              <button 
+                type="button" 
+                className="group relative bg-gradient-to-b from-indigo-700 to-indigo-800 hover:from-indigo-600 hover:to-indigo-700 text-white font-semibold text-xl py-4 px-6 rounded-lg shadow-xl hover:shadow-2xl transition-all duration-200 hover:scale-[1.02] border-2 border-indigo-600/50 hover:border-indigo-500/70" 
+                onClick={() => vai("carica")}
+              >
+                <span className="relative z-10">Carica mondo</span>
+                <div className="absolute inset-0 bg-gradient-to-r from-indigo-400/0 via-indigo-400/10 to-indigo-400/0 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg"></div>
+              </button>
+            )}
             <button 
               type="button" 
               className="group relative bg-gradient-to-b from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white font-semibold text-xl py-4 px-6 rounded-lg shadow-xl hover:shadow-2xl transition-all duration-200 hover:scale-[1.02] border-2 border-gray-900/50 hover:border-indigo-500/50" 
@@ -5424,6 +5524,23 @@ function Menu({ onAvvia }: { onAvvia: (avvio: Avvio) => void }) {
           <form onSubmit={avviaSingolo} className="space-y-6" aria-label="Nuovo mondo">
             <h2 className="text-3xl font-bold text-center text-white">Nuovo mondo</h2>
             
+            {/* Campo nome mondo */}
+            <div>
+              <label htmlFor="nome-mondo" className="block text-sm font-medium text-gray-300 mb-2">
+                Nome del mondo
+              </label>
+              <input
+                id="nome-mondo"
+                type="text"
+                maxLength={30}
+                autoComplete="off"
+                className="w-full bg-gray-900/50 text-white px-4 py-3 border-2 border-gray-700 rounded-lg focus:outline-none focus:border-indigo-500 transition placeholder-gray-500"
+                placeholder={`Mondo ${mondi.length + 1}`}
+                value={nomeMondo}
+                onChange={(e) => setNomeMondo(e.target.value)}
+              />
+            </div>
+
             {/* Card modalità migliorate */}
             <fieldset>
               <legend className="text-sm font-medium text-gray-300 mb-3">Modalità di gioco</legend>
@@ -5536,6 +5653,65 @@ function Menu({ onAvvia }: { onAvvia: (avvio: Avvio) => void }) {
               </button>
             </div>
           </form>
+        )}
+
+        {schermata === "carica" && (
+          <div className="space-y-6" aria-label="Carica mondo">
+            <h2 className="text-3xl font-bold text-center text-white">I tuoi mondi</h2>
+            
+            {mondi.length === 0 ? (
+              <p className="text-center text-gray-400">Nessun mondo salvato</p>
+            ) : (
+              <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
+                {mondi.sort((a, b) => b.ultimoAccesso - a.ultimoAccesso).map((mondo) => (
+                  <button
+                    key={mondo.id}
+                    type="button"
+                    onClick={() => caricaMondo(mondo)}
+                    className="w-full group relative bg-gray-800/60 hover:bg-gray-800/80 border-2 border-gray-700 hover:border-indigo-500 rounded-xl p-4 transition-all duration-200 hover:scale-[1.01] text-left"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <h3 className="text-lg font-bold text-white mb-1">{mondo.nome}</h3>
+                        <div className="flex flex-wrap gap-2 text-xs text-gray-400">
+                          <span className="px-2 py-1 bg-gray-900/50 rounded">
+                            {MODALITA[mondo.modalita].nome}
+                          </span>
+                          <span className="px-2 py-1 bg-gray-900/50 rounded">
+                            {ORE[mondo.ora].nome}
+                          </span>
+                          <span className="px-2 py-1 bg-gray-900/50 rounded">
+                            {LUOGHI[mondo.luogo]}
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-2">
+                          Ultimo accesso: {new Date(mondo.ultimoAccesso).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => rimuoviMondo(mondo.id, e)}
+                        className="ml-3 w-8 h-8 flex items-center justify-center rounded-lg bg-red-900/30 hover:bg-red-900/50 border border-red-700/50 hover:border-red-600 transition-all"
+                        aria-label="Elimina mondo"
+                      >
+                        <svg className="w-4 h-4 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <button 
+              type="button" 
+              className="w-full bg-gradient-to-b from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
+              onClick={() => vai("principale")}
+            >
+              Indietro
+            </button>
+          </div>
         )}
 
         {schermata === "multi" && (
