@@ -26,7 +26,10 @@
   </g>
   
   <!-- Titolo -->
-  <text x="400" y="380" font-family="Arial, sans-serif" font-size="72" font-weight="bold" fill="white" text-anchor="middle" style="text-shadow: 4px 4px 8px rgba(0,0,0,0.6);">
-    AbdulCraft
+  <text x="400" y="380" font-family="Arial, sans-serif" font-size="80" font-weight="bold" fill="white" text-anchor="middle" style="text-shadow: 4px 4px 8px rgba(0,0,0,0.6); letter-spacing: 4px;">
+    ABDULCRAFT
+  </text>
+  <text x="400" y="430" font-family="Arial, sans-serif" font-size="24" fill="rgba(255,255,255,0.8)" text-anchor="middle">
+    Costruisci, esplora e scava in un mondo infinito
   </text>
 </svg>
