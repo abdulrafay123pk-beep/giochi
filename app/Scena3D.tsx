@@ -5368,35 +5368,50 @@ function Menu({ onAvvia }: { onAvvia: (avvio: Avvio) => void }) {
 
   return (
     <main
-      className="relative min-h-screen w-full flex items-center justify-center overflow-y-auto text-white font-mono"
+      className="relative min-h-screen w-full flex items-center justify-center overflow-y-auto text-white font-sans"
       style={{
-        backgroundColor: "#3b2a1a",
+        backgroundColor: "#1a1510",
         backgroundImage: sfondo ? `url(${sfondo})` : undefined,
-        backgroundSize: "96px 96px",
+        backgroundSize: "128px 128px",
         imageRendering: "pixelated",
       }}
     >
-      <div className="absolute inset-0 bg-black/65" aria-hidden="true" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-black/80" aria-hidden="true" />
 
-      <div className="relative z-10 w-[min(30rem,92vw)] py-10 space-y-6">
-        <header className="flex flex-col items-center text-center">
-          {/* nowrap: il titolo resta su una riga anche se il font non è ancora caricato (al centro anche se sborda) */}
-          <h1 className="text-4xl sm:text-5xl whitespace-nowrap font-bold tracking-wider text-neutral-100 drop-shadow-[4px_4px_0_#3f3f46]">
+      <div className="relative z-10 w-[min(42rem,94vw)] py-12 space-y-8">
+        <header className="flex flex-col items-center text-center space-y-3">
+          <h1 className="text-6xl sm:text-7xl font-black tracking-tight text-white drop-shadow-2xl" style={{ textShadow: '0 4px 20px rgba(0,0,0,0.8), 0 0 40px rgba(99,102,241,0.3)' }}>
             ABDULCRAFT
           </h1>
-          <p className="text-sm text-neutral-300 mt-2">Costruisci, esplora e scava in un mondo infinito</p>
+          <p className="text-base text-gray-300 font-light tracking-wide">Costruisci, esplora e scava in un mondo infinito</p>
         </header>
 
         {schermata === "principale" && (
-          <nav aria-label="Menu principale" className="flex flex-col gap-3">
-            <button type="button" className={PULSANTE} onClick={() => vai("singolo")} autoFocus>
-              Giocatore singolo
+          <nav aria-label="Menu principale" className="flex flex-col gap-4 max-w-md mx-auto">
+            <button 
+              type="button" 
+              className="group relative bg-gradient-to-b from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white font-semibold text-xl py-4 px-6 rounded-lg shadow-xl hover:shadow-2xl transition-all duration-200 hover:scale-[1.02] border-2 border-gray-900/50 hover:border-indigo-500/50" 
+              onClick={() => vai("singolo")} 
+              autoFocus
+            >
+              <span className="relative z-10">Nuovo mondo</span>
+              <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/0 via-indigo-500/10 to-indigo-500/0 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg"></div>
             </button>
-            <button type="button" className={PULSANTE} onClick={() => vai("multi")}>
-              Giocatore multiplo
+            <button 
+              type="button" 
+              className="group relative bg-gradient-to-b from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white font-semibold text-xl py-4 px-6 rounded-lg shadow-xl hover:shadow-2xl transition-all duration-200 hover:scale-[1.02] border-2 border-gray-900/50 hover:border-indigo-500/50"
+              onClick={() => vai("multi")}
+            >
+              <span className="relative z-10">Giocatore multiplo</span>
+              <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/0 via-indigo-500/10 to-indigo-500/0 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg"></div>
             </button>
-            <button type="button" className={PULSANTE} onClick={() => vai("impostazioni")}>
-              Impostazioni
+            <button 
+              type="button" 
+              className="group relative bg-gradient-to-b from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white font-semibold text-xl py-4 px-6 rounded-lg shadow-xl hover:shadow-2xl transition-all duration-200 hover:scale-[1.02] border-2 border-gray-900/50 hover:border-indigo-500/50"
+              onClick={() => vai("impostazioni")}
+            >
+              <span className="relative z-10">Impostazioni</span>
+              <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/0 via-indigo-500/10 to-indigo-500/0 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg"></div>
             </button>
             <p className="text-center text-xs text-neutral-400 pt-2">
               Giochi come <b className="text-neutral-200">{nomeGiocatore}</b> · distanza di vista {impostazioni.vista} chunk
@@ -5405,16 +5420,117 @@ function Menu({ onAvvia }: { onAvvia: (avvio: Avvio) => void }) {
         )}
 
         {schermata === "singolo" && (
-          <form onSubmit={avviaSingolo} className="space-y-4" aria-label="Nuovo mondo">
-            <h2 className="text-xl font-bold text-center">Nuovo mondo</h2>
-            {campoModalita}
-            {campoSeme}
-            {campoOpzioni}
-            <div className="flex flex-col gap-3 pt-2">
-              <button type="submit" className={PULSANTE}>
+          <form onSubmit={avviaSingolo} className="space-y-6" aria-label="Nuovo mondo">
+            <h2 className="text-3xl font-bold text-center text-white">Nuovo mondo</h2>
+            
+            {/* Card modalità migliorate */}
+            <fieldset>
+              <legend className="text-sm font-medium text-gray-300 mb-3">Modalità di gioco</legend>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {(Object.keys(MODALITA) as Modalita[]).map((m) => (
+                  <label
+                    key={m}
+                    className={`group relative flex flex-col gap-2 p-5 cursor-pointer rounded-xl border-3 transition-all duration-200 ${
+                      opzioni.modalita === m
+                        ? 'bg-indigo-600/20 border-indigo-500 shadow-lg shadow-indigo-500/30 scale-[1.02]'
+                        : 'bg-gray-800/40 border-gray-700 hover:bg-gray-800/60 hover:border-gray-600'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="modalita"
+                      value={m}
+                      className="sr-only"
+                      checked={opzioni.modalita === m}
+                      onChange={() => setOpzioni({ ...opzioni, modalita: m })}
+                    />
+                    <span className={`font-bold text-lg ${opzioni.modalita === m ? 'text-white' : 'text-gray-200'}`}>
+                      {MODALITA[m].nome}
+                    </span>
+                    <span className={`text-sm leading-relaxed ${opzioni.modalita === m ? 'text-gray-200' : 'text-gray-400'}`}>
+                      {MODALITA[m].descrizione}
+                    </span>
+                    {opzioni.modalita === m && (
+                      <div className="absolute top-3 right-3 w-6 h-6 bg-indigo-500 rounded-full flex items-center justify-center">
+                        <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                        </svg>
+                      </div>
+                    )}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {/* Campo seme */}
+            <div>
+              <label htmlFor="seme" className="block text-sm font-medium text-gray-300 mb-2">
+                Seme del mondo
+              </label>
+              <input
+                id="seme"
+                type="text"
+                maxLength={40}
+                autoComplete="off"
+                className="w-full bg-gray-900/50 text-white px-4 py-3 border-2 border-gray-700 rounded-lg focus:outline-none focus:border-indigo-500 transition placeholder-gray-500"
+                placeholder="Vuoto = mondo casuale"
+                value={opzioni.seme}
+                onChange={(e) => setOpzioni({ ...opzioni, seme: e.target.value })}
+              />
+              <p className="text-xs text-gray-400 mt-2">Lo stesso seme crea sempre lo stesso mondo. Puoi scrivere un numero o una parola.</p>
+            </div>
+
+            {/* Opzioni */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="ora" className="block text-sm font-medium text-gray-300 mb-2">
+                  Ora d&apos;inizio
+                </label>
+                <select
+                  id="ora"
+                  className="w-full bg-gray-900/50 text-white px-4 py-3 border-2 border-gray-700 rounded-lg focus:outline-none focus:border-indigo-500 transition appearance-none cursor-pointer"
+                  value={opzioni.ora}
+                  onChange={(e) => setOpzioni({ ...opzioni, ora: e.target.value as OraInizio })}
+                >
+                  {(Object.keys(ORE) as OraInizio[]).map((k) => (
+                    <option key={k} value={k}>
+                      {ORE[k].nome}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="luogo" className="block text-sm font-medium text-gray-300 mb-2">
+                  Dove inizi
+                </label>
+                <select
+                  id="luogo"
+                  className="w-full bg-gray-900/50 text-white px-4 py-3 border-2 border-gray-700 rounded-lg focus:outline-none focus:border-indigo-500 transition appearance-none cursor-pointer"
+                  value={opzioni.luogo}
+                  onChange={(e) => setOpzioni({ ...opzioni, luogo: e.target.value as Luogo })}
+                >
+                  {(Object.keys(LUOGHI) as Luogo[]).map((k) => (
+                    <option key={k} value={k}>
+                      {LUOGHI[k]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Pulsanti */}
+            <div className="flex flex-col gap-3 pt-4">
+              <button 
+                type="submit" 
+                className="group relative bg-gradient-to-b from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white font-bold text-lg py-4 px-6 rounded-lg shadow-xl hover:shadow-2xl transition-all duration-200 hover:scale-[1.02]"
+              >
                 Crea mondo e gioca
               </button>
-              <button type="button" className={PULSANTE} onClick={() => vai("principale")}>
+              <button 
+                type="button" 
+                className="bg-gradient-to-b from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
+                onClick={() => vai("principale")}
+              >
                 Indietro
               </button>
             </div>
