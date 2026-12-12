@@ -3251,12 +3251,13 @@ function Mano({
     const t = (performance.now() - oscillazione.current) / 250;
     const s = t >= 0 && t < 1 ? Math.sin(t * Math.PI) : 0;
     if (piatto) {
-      // Il piccone si abbassa in avanti a ogni colpo, come in Minecraft
-      blocco.current.position.set(0.5 - s * 0.1, -0.38 - s * 0.08, -0.75 - s * 0.15);
-      blocco.current.rotation.set(-0.2 - s * 0.9, -0.55, 0.15);
+      // Il piccone si abbassa in avanti a ogni colpo, come in Minecraft - animazione più ampia
+      blocco.current.position.set(0.5 - s * 0.25, -0.38 - s * 0.2, -0.75 - s * 0.3);
+      blocco.current.rotation.set(-0.2 - s * 1.2, -0.55 + s * 0.1, 0.15 - s * 0.2);
     } else {
-      blocco.current.position.set(0.55 - s * 0.15, -0.5 + s * 0.1, -0.9 - s * 0.2);
-      blocco.current.rotation.set(0.3 - s * 0.7, 0.75, 0);
+      // Blocchi - movimento diagonale più ampio
+      blocco.current.position.set(0.55 - s * 0.3, -0.5 + s * 0.15, -0.9 - s * 0.35);
+      blocco.current.rotation.set(0.3 - s * 1.0, 0.75 + s * 0.2, 0);
     }
   });
 
