@@ -5069,7 +5069,7 @@ function Partita({ avvio, onEsci }: { avvio: Avvio; onEsci: () => void }) {
       >
           <div className="text-center text-white font-mono space-y-4 px-6">
             <h1 className="text-5xl font-bold tracking-wider text-neutral-100 drop-shadow-[4px_4px_0_#3f3f46]">
-              MINECRAFT 3D
+              ABDULCRAFT
             </h1>
             <p className="inline-block bg-neutral-700 border-2 border-neutral-900 px-8 py-3 text-lg shadow-[inset_-2px_-4px_0_#27272a,inset_2px_2px_0_#a1a1aa]">
               Clicca per giocare
@@ -5382,7 +5382,7 @@ function Menu({ onAvvia }: { onAvvia: (avvio: Avvio) => void }) {
         <header className="flex flex-col items-center text-center">
           {/* nowrap: il titolo resta su una riga anche se il font non è ancora caricato (al centro anche se sborda) */}
           <h1 className="text-4xl sm:text-5xl whitespace-nowrap font-bold tracking-wider text-neutral-100 drop-shadow-[4px_4px_0_#3f3f46]">
-            MINECRAFT 3D
+            ABDULCRAFT
           </h1>
           <p className="text-sm text-neutral-300 mt-2">Costruisci, esplora e scava in un mondo infinito</p>
         </header>

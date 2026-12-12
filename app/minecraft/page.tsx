@@ -3,8 +3,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Minecraft 3D - Abdul Game",
-  description: "Costruisci, esplora e sopravvivi in un mondo fatto di blocchi. Gioca a Minecraft 3D gratis nel browser su Abdul Game!",
+  title: "AbdulCraft - Abdul Game",
+  description: "Costruisci, esplora e sopravvivi in un mondo fatto di blocchi. Gioca a AbdulCraft gratis nel browser su Abdul Game!",
 };
 
 export default function MinecraftPage() {
@@ -24,7 +24,7 @@ export default function MinecraftPage() {
       {/* Badge info gioco scuro */}
       <div className="absolute top-6 right-6 z-50 px-4 py-2 bg-black/80 backdrop-blur-2xl border border-white/10 rounded-2xl text-white font-bold shadow-2xl flex items-center gap-2">
         <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse shadow-lg shadow-emerald-500" />
-        <span>Minecraft 3D</span>
+        <span>AbdulCraft</span>
       </div>
 
       {/* Gioco a schermo intero */}

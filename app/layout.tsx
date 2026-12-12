@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Abdul Game - Gioca Gratis ai Migliori Giochi Online",
-  description: "Gioca gratis a Minecraft 3D e tanti altri giochi online. Costruisci, esplora e divertiti senza download!",
+  description: "Gioca gratis a AbdulCraft e tanti altri giochi online. Costruisci, esplora e divertiti senza download!",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
