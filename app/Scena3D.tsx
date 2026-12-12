@@ -5521,12 +5521,12 @@ function Menu({ onAvvia }: { onAvvia: (avvio: Avvio) => void }) {
         )}
 
         {schermata === "singolo" && (
-          <form onSubmit={avviaSingolo} className="space-y-6" aria-label="Nuovo mondo">
-            <h2 className="text-3xl font-bold text-center text-white">Nuovo mondo</h2>
+          <form onSubmit={avviaSingolo} className="space-y-4" aria-label="Nuovo mondo">
+            <h2 className="text-xl font-bold text-center">Nuovo mondo</h2>
             
             {/* Campo nome mondo */}
             <div>
-              <label htmlFor="nome-mondo" className="block text-sm font-medium text-gray-300 mb-2">
+              <label htmlFor="nome-mondo" className={ETICHETTA}>
                 Nome del mondo
               </label>
               <input
@@ -5534,121 +5534,28 @@ function Menu({ onAvvia }: { onAvvia: (avvio: Avvio) => void }) {
                 type="text"
                 maxLength={30}
                 autoComplete="off"
-                className="w-full bg-gray-900/50 text-white px-4 py-3 border-2 border-gray-700 rounded-lg focus:outline-none focus:border-indigo-500 transition placeholder-gray-500"
+                className={CAMPO}
                 placeholder={`Mondo ${mondi.length + 1}`}
                 value={nomeMondo}
                 onChange={(e) => setNomeMondo(e.target.value)}
               />
             </div>
 
-            {/* Card modalità migliorate */}
-            <fieldset>
-              <legend className="text-sm font-medium text-gray-300 mb-3">Modalità di gioco</legend>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {(Object.keys(MODALITA) as Modalita[]).map((m) => (
-                  <label
-                    key={m}
-                    className={`group relative flex flex-col gap-2 p-5 cursor-pointer rounded-xl border-3 transition-all duration-200 ${
-                      opzioni.modalita === m
-                        ? 'bg-indigo-600/20 border-indigo-500 shadow-lg shadow-indigo-500/30 scale-[1.02]'
-                        : 'bg-gray-800/40 border-gray-700 hover:bg-gray-800/60 hover:border-gray-600'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="modalita"
-                      value={m}
-                      className="sr-only"
-                      checked={opzioni.modalita === m}
-                      onChange={() => setOpzioni({ ...opzioni, modalita: m })}
-                    />
-                    <span className={`font-bold text-lg ${opzioni.modalita === m ? 'text-white' : 'text-gray-200'}`}>
-                      {MODALITA[m].nome}
-                    </span>
-                    <span className={`text-sm leading-relaxed ${opzioni.modalita === m ? 'text-gray-200' : 'text-gray-400'}`}>
-                      {MODALITA[m].descrizione}
-                    </span>
-                    {opzioni.modalita === m && (
-                      <div className="absolute top-3 right-3 w-6 h-6 bg-indigo-500 rounded-full flex items-center justify-center">
-                        <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                        </svg>
-                      </div>
-                    )}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            {/* Modalità di gioco */}
+            {campoModalita}
 
-            {/* Campo seme */}
-            <div>
-              <label htmlFor="seme" className="block text-sm font-medium text-gray-300 mb-2">
-                Seme del mondo
-              </label>
-              <input
-                id="seme"
-                type="text"
-                maxLength={40}
-                autoComplete="off"
-                className="w-full bg-gray-900/50 text-white px-4 py-3 border-2 border-gray-700 rounded-lg focus:outline-none focus:border-indigo-500 transition placeholder-gray-500"
-                placeholder="Vuoto = mondo casuale"
-                value={opzioni.seme}
-                onChange={(e) => setOpzioni({ ...opzioni, seme: e.target.value })}
-              />
-              <p className="text-xs text-gray-400 mt-2">Lo stesso seme crea sempre lo stesso mondo. Puoi scrivere un numero o una parola.</p>
-            </div>
+            {/* Seme del mondo */}
+            {campoSeme}
 
-            {/* Opzioni */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="ora" className="block text-sm font-medium text-gray-300 mb-2">
-                  Ora d&apos;inizio
-                </label>
-                <select
-                  id="ora"
-                  className="w-full bg-gray-900/50 text-white px-4 py-3 border-2 border-gray-700 rounded-lg focus:outline-none focus:border-indigo-500 transition appearance-none cursor-pointer"
-                  value={opzioni.ora}
-                  onChange={(e) => setOpzioni({ ...opzioni, ora: e.target.value as OraInizio })}
-                >
-                  {(Object.keys(ORE) as OraInizio[]).map((k) => (
-                    <option key={k} value={k}>
-                      {ORE[k].nome}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="luogo" className="block text-sm font-medium text-gray-300 mb-2">
-                  Dove inizi
-                </label>
-                <select
-                  id="luogo"
-                  className="w-full bg-gray-900/50 text-white px-4 py-3 border-2 border-gray-700 rounded-lg focus:outline-none focus:border-indigo-500 transition appearance-none cursor-pointer"
-                  value={opzioni.luogo}
-                  onChange={(e) => setOpzioni({ ...opzioni, luogo: e.target.value as Luogo })}
-                >
-                  {(Object.keys(LUOGHI) as Luogo[]).map((k) => (
-                    <option key={k} value={k}>
-                      {LUOGHI[k]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+            {/* Ora e Luogo */}
+            {campoOpzioni}
 
             {/* Pulsanti */}
-            <div className="flex flex-col gap-3 pt-4">
-              <button 
-                type="submit" 
-                className="group relative bg-gradient-to-b from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white font-bold text-lg py-4 px-6 rounded-lg shadow-xl hover:shadow-2xl transition-all duration-200 hover:scale-[1.02]"
-              >
+            <div className="flex flex-col gap-3 pt-2">
+              <button type="submit" className={PULSANTE}>
                 Crea mondo e gioca
               </button>
-              <button 
-                type="button" 
-                className="bg-gradient-to-b from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
-                onClick={() => vai("principale")}
-              >
+              <button type="button" className={PULSANTE} onClick={() => vai("principale")}>
                 Indietro
               </button>
             </div>
